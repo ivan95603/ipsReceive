@@ -53,9 +53,9 @@ const issueToMessage = (issue: IpsIssue): Message => ({
   values: issue.values,
 });
 
-/** Default values used to prefill the payment fields. */
+/** Default values used to prefill the payment fields (the amount starts empty). */
 const DEFAULT_FIELDS: PaymentFields = {
-  amount: '1025,12',
+  amount: '',
   paymentCode: '221',
   purpose: 'Plaćanje po računu',
   referenceModel: '97',

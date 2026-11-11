@@ -41,6 +41,20 @@ export function sanitizeAmount(raw: string): string {
   return `${integerPart || '0'},${decimalPart}`;
 }
 
+/**
+ * Formats the amount for display once the field loses focus: always exactly two
+ * decimals ("1250" → "1250,00", "1250,5" → "1250,50"). An empty value stays empty.
+ */
+export function formatAmountOnBlur(raw: string): string {
+  const sanitized = sanitizeAmount(raw);
+  if (!sanitized) {
+    return '';
+  }
+
+  const [integerPart, decimalPart = ''] = sanitized.split(',');
+  return `${integerPart},${decimalPart.padEnd(2, '0').slice(0, 2)}`;
+}
+
 export default function AmountField({
   label,
   hint,
@@ -59,6 +73,13 @@ export default function AmountField({
           style={styles.input}
           value={value}
           onChangeText={(text) => onChangeValue(sanitizeAmount(text))}
+          onFocus={() => {
+            // Drop the trailing ",00" while editing so digits can be appended.
+            if (value.endsWith(',00')) {
+              onChangeValue(value.slice(0, -3) || '0');
+            }
+          }}
+          onBlur={() => onChangeValue(formatAmountOnBlur(value))}
           placeholder={placeholder}
           placeholderTextColor="#64748b"
           keyboardType="decimal-pad"
