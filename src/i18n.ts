@@ -11,7 +11,7 @@ export const LANGUAGES: ReadonlyArray<{ id: Language; label: string }> = [
 const en = {
   'language.label': 'Language',
 
-  'app.title': 'IPS QR Generator',
+  'app.title': 'IPS Receive',
   'app.subtitle': 'Choose the value of every NBS IPS QR tag, then generate the code.',
 
   'payee.section': 'Payee',
@@ -113,7 +113,7 @@ export type TranslationKey = keyof typeof en;
 const srLatn: Record<TranslationKey, string> = {
   'language.label': 'Jezik',
 
-  'app.title': 'IPS QR generator',
+  'app.title': 'IPS Primi',
   'app.subtitle': 'Izaberite vrednost svakog NBS IPS QR polja, a zatim generišite kod.',
 
   'payee.section': 'Primalac',
@@ -209,7 +209,7 @@ const srLatn: Record<TranslationKey, string> = {
 const srCyrl: Record<TranslationKey, string> = {
   'language.label': 'Језик',
 
-  'app.title': 'ИПС QR генератор',
+  'app.title': 'ИПС Прими',
   'app.subtitle': 'Изаберите вредност сваког НБС ИПС QR поља, а затим генеришите код.',
 
   'payee.section': 'Прималац',

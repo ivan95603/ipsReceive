@@ -64,7 +64,7 @@ async function createWindow() {
     height: 940,
     minWidth: 420,
     minHeight: 640,
-    title: 'IPS QR Generator',
+    title: 'IPS Primi',
     backgroundColor: '#0f172a',
     titleBarStyle: 'hiddenInset',
     webPreferences: {

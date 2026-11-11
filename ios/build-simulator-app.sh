@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds an iOS Simulator .app for the IPS QR generator.
+# Builds an iOS Simulator .app for IPS Primi (IPS Receive in English).
 #
 # No Xcode project / CocoaPods needed: the exported Expo web bundle (dist/) is
 # embedded into a small Swift + WKWebView shell and compiled with swiftc.
@@ -10,11 +10,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="${DIST_DIR:-$ROOT_DIR/dist}"
 OUT_DIR="${1:-$ROOT_DIR/release/ios-simulator}"
-APP_NAME="IPS QR Generator"
+APP_NAME="IPS Primi"
 EXECUTABLE_NAME="IPSQRSwift"
 MODULE_NAME="IPSQRSwift"
 MIN_IOS="17.0"
-BUNDLE_ID="com.example.ipsqr"
+BUNDLE_ID="com.ivan.ipsreceive"
 
 # Prefer a full Xcode install over the Command Line Tools.
 if [ -d /Applications/Xcode.app/Contents/Developer ]; then
@@ -55,6 +55,12 @@ sed \
   -e "s|__SCENE_DELEGATE__|$MODULE_NAME.SceneDelegate|g" \
   "$ROOT_DIR/ios/App/Info.plist.template" > "$APP_DIR/Info.plist"
 plutil -lint "$APP_DIR/Info.plist" > /dev/null
+
+# 2b. Localized app names (sr → IPS Primi, en → IPS Receive)
+for locale in "$ROOT_DIR"/ios/App/*.lproj; do
+  [ -d "$locale" ] || continue
+  cp -R "$locale" "$APP_DIR/"
+done
 
 # 3. Native shell
 xcrun --sdk iphonesimulator swiftc \

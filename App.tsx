@@ -121,6 +121,14 @@ export default function App() {
 
   const t = useMemo(() => createTranslator(language), [language]);
 
+  // Keep the browser tab / desktop window title in sync with the chosen language.
+  useEffect(() => {
+    const doc = (globalThis as { document?: { title?: string } }).document;
+    if (doc) {
+      doc.title = t('app.title');
+    }
+  }, [t]);
+
   const selectedPayee = payees.find((payee) => payee.id === selectedPayeeId) ?? null;
 
   // An empty amount is generated as zero — the payer's app then asks for the amount.

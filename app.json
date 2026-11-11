@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "QR Generator",
+    "name": "IPS Primi",
     "slug": "qr-generator",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.example.qrgenerator"
+      "package": "com.ivan.ipsreceive"
     },
     "web": {
       "bundler": "metro"

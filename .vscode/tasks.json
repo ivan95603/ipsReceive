@@ -2,11 +2,26 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "build: all environments",
+      "detail": "Builds every artifact in sequence: web image (nginx), macOS arm64 app, iOS Simulator app, then Android APK + AAB. Runs the individual build tasks one after another so they do not fight over ./dist and the shared node_modules volume.",
+      "type": "shell",
+      "command": "printf 'All environments built: qr-generator:latest image, ./release/mac-arm64, ./release/ios-simulator, ./release/android\\n'",
+      "dependsOn": [
+        "docker: build web image",
+        "macos: build arm64 app",
+        "ios: build simulator app",
+        "android: build apk + aab"
+      ],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
       "label": "docker: build web image",
       "detail": "Builds the static web bundle inside Docker and packages it into an nginx image.",
       "type": "shell",
       "command": "docker build -t qr-generator:latest .",
-      "group": { "kind": "build", "isDefault": true },
+      "group": "build",
       "problemMatcher": []
     },
     {
@@ -88,7 +103,7 @@
       "label": "macos: open arm64 app",
       "detail": "Opens the packaged app from ./release in Finder (macOS host only).",
       "type": "shell",
-      "command": "open \"release/mac-arm64/IPS QR Generator.app\"",
+      "command": "open \"release/mac-arm64/IPS Primi.app\"",
       "problemMatcher": []
     },
     {

@@ -6,8 +6,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_DIR="${1:-$ROOT_DIR/release/ios-simulator/IPS QR Generator.app}"
-BUNDLE_ID="com.example.ipsqr"
+APP_DIR="${1:-$ROOT_DIR/release/ios-simulator/IPS Primi.app}"
+BUNDLE_ID="com.ivan.ipsreceive"
 
 if [ -d /Applications/Xcode.app/Contents/Developer ]; then
   export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"

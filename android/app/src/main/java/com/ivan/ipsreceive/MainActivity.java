@@ -1,4 +1,4 @@
-package com.example.ipsqr;
+package com.ivan.ipsreceive;
 
 import android.app.Activity;
 import android.graphics.Color;

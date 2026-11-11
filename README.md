@@ -1,7 +1,8 @@
-# IPS QR Generator (React Native + Expo)
+# IPS Primi / IPS Receive (React Native + Expo)
 
 Cross-platform app that builds an **NBS IPS QR** string from user-chosen field
-values and renders it as a QR code.
+values and renders it as a QR code. The app is called **IPS Primi** in Serbian
+and **IPS Receive** in English.
 
 - `src/IpsCode.ts` — `IpsCode` class: normalisation, validation and payload generation
 - `src/payees.ts` — payee list + last used payee (persisted with AsyncStorage)
@@ -93,6 +94,7 @@ Node.js is not installed on the host, so all installs/builds happen in container
 
 | Task (VS Code: `Tasks: Run Task`) | What it does |
 | --- | --- |
+| `build: all environments` | Runs the four build tasks below in sequence (web image, macOS, iOS, Android) — the default build task |
 | `docker: build web image` | `expo export --platform web` inside Docker, packaged into nginx |
 | `docker: down` | Stops and removes the project containers (images/volumes are kept) |
 | `docker: serve web (:8080)` | Build + serve the static bundle at http://localhost:8080 |
@@ -148,8 +150,8 @@ docker run --rm \
 
 Output:
 
-- `release/mac-arm64/IPS QR Generator.app` — runnable bundle (Mach-O arm64)
-- `release/IPS QR Generator-1.0.0-arm64-mac.zip` — distributable archive
+- `release/mac-arm64/IPS Primi.app` — runnable bundle (Mach-O arm64)
+- `release/IPS Primi-1.0.0-arm64-mac.zip` — distributable archive
 
 The build is unsigned (`identity: null`), so it runs locally right away; for
 distribution sign it with a Developer ID certificate and notarize on a Mac.
@@ -173,12 +175,12 @@ which `file://` cannot resolve).
 # same commands as the tasks "ios: build simulator app" / "ios: run in simulator"
 docker run --rm -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
   -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
-bash ios/build-simulator-app.sh      # -> release/ios-simulator/IPS QR Generator.app
+bash ios/build-simulator-app.sh      # -> release/ios-simulator/IPS Primi.app
 bash ios/run-in-simulator.sh         # boots iPhone simulator, installs, launches
 ```
 
-Output: `release/ios-simulator/IPS QR Generator.app` (Mach-O arm64, iOS 17+,
-`com.example.ipsqr`). Override the simulator with `SIMULATOR_NAME="iPhone 18 Pro"`.
+Output: `release/ios-simulator/IPS Primi.app` (Mach-O arm64, iOS 17+,
+`com.ivan.ipsreceive`). Override the simulator with `SIMULATOR_NAME="iPhone 18 Pro"`.
 
 Notes:
 

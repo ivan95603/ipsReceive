@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.ipsqr"
+    namespace = "com.ivan.ipsreceive"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.ipsqr"
+        applicationId = "com.ivan.ipsreceive"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
