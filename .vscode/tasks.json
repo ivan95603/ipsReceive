@@ -25,6 +25,20 @@
       "problemMatcher": []
     },
     {
+      "label": "docker: website up",
+      "detail": "Builds the image and starts the website in the background at http://localhost:8080. Replaces any existing qr-generator-web container and restarts it on boot.",
+      "type": "shell",
+      "command": "docker rm -f qr-generator-web >/dev/null 2>&1; docker build -t qr-generator:latest . && docker run -d --name qr-generator-web -p 8080:80 --restart unless-stopped qr-generator:latest && printf '\\nWebsite is up at http://localhost:8080\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: website logs",
+      "detail": "Follows the website container logs (Ctrl+C to detach).",
+      "type": "shell",
+      "command": "docker logs -f qr-generator-web",
+      "problemMatcher": []
+    },
+    {
       "label": "docker: expo dev server (:8081)",
       "detail": "Runs the Expo dev server (web + native over LAN) with hot reload. Source is bind-mounted.",
       "type": "shell",
