@@ -94,6 +94,7 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | Task (VS Code: `Tasks: Run Task`) | What it does |
 | --- | --- |
 | `docker: build web image` | `expo export --platform web` inside Docker, packaged into nginx |
+| `docker: down` | Stops and removes the project containers (images/volumes are kept) |
 | `docker: serve web (:8080)` | Build + serve the static bundle at http://localhost:8080 |
 | `docker: expo dev server (:8081)` | Hot-reload dev server (web + native via LAN) at http://localhost:8081 |
 | `docker: typecheck` | `tsc --noEmit` in a Node container |

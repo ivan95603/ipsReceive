@@ -10,6 +10,13 @@
       "problemMatcher": []
     },
     {
+      "label": "docker: down",
+      "detail": "Stops and removes the project containers (web server, compose leftovers). Images, volumes and caches are kept.",
+      "type": "shell",
+      "command": "ids=$( (docker ps -aq --filter \"name=qr-generator\"; docker ps -aq --filter \"name=ipsprimi\") | sort -u ); if [ -n \"$ids\" ]; then docker rm -f $ids; else echo 'Nothing to stop - no project containers are running.'; fi",
+      "problemMatcher": []
+    },
+    {
       "label": "docker: serve web (:8080)",
       "detail": "Builds the image, then serves the exported bundle at http://localhost:8080",
       "type": "shell",
