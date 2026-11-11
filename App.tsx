@@ -110,6 +110,7 @@ export default function App() {
     DEFAULT_PAYEES[0]?.id ?? null,
   );
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [paymentCodeOpen, setPaymentCodeOpen] = useState(false);
 
   const [input, setInput] = useState<PaymentFields>(DEFAULT_FIELDS);
   const [payload, setPayload] = useState<string | null>(null);
@@ -347,26 +348,71 @@ export default function App() {
             />
 
             <Text style={styles.label}>{t('payment.code')}</Text>
-            <View style={styles.chips}>
-              {PAYMENT_CODE_OPTIONS.map((option) => {
-                const active = input.paymentCode === option.code;
-                const label = t(paymentCodeLabelKey(option.code));
-                return (
-                  <Pressable
-                    key={option.code}
-                    onPress={() => update({ paymentCode: option.code })}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={`${option.code} ${label}`}
-                    style={[styles.chip, active ? styles.chipActive : null]}
-                  >
-                    <Text style={[styles.chipLabel, active ? styles.chipLabelActive : null]}>
-                      {option.code} · {label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Pressable
+              onPress={() => setPaymentCodeOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: paymentCodeOpen }}
+              accessibilityLabel={`${t('payment.code')}: ${input.paymentCode} ${t(
+                paymentCodeLabelKey(input.paymentCode),
+              )}`}
+              style={({ pressed }) => [
+                styles.select,
+                pressed ? styles.selectPressed : null,
+                paymentCodeOpen ? styles.selectOpen : null,
+              ]}
+            >
+              <Text style={styles.selectValue} numberOfLines={1}>
+                {input.paymentCode} · {t(paymentCodeLabelKey(input.paymentCode))}
+              </Text>
+              <Text style={[styles.selectChevron, paymentCodeOpen ? styles.selectChevronOpen : null]}>
+                ▾
+              </Text>
+            </Pressable>
+
+            {paymentCodeOpen ? (
+              <View style={styles.dropdown}>
+                {PAYMENT_CODE_OPTIONS.map((option) => {
+                  const active = input.paymentCode === option.code;
+                  const label = t(paymentCodeLabelKey(option.code));
+                  return (
+                    <Pressable
+                      key={option.code}
+                      onPress={() => {
+                        update({ paymentCode: option.code });
+                        setPaymentCodeOpen(false);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={`${option.code} ${label}`}
+                      style={({ pressed }) => [
+                        styles.dropdownItem,
+                        active ? styles.dropdownItemActive : null,
+                        pressed ? styles.dropdownItemPressed : null,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dropdownItemCode,
+                          active ? styles.dropdownItemCodeActive : null,
+                        ]}
+                      >
+                        {option.code}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.dropdownItemLabel,
+                          active ? styles.dropdownItemLabelActive : null,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {label}
+                      </Text>
+                      {active ? <Text style={styles.dropdownItemCheck}>✓</Text> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
 
             <Field
               label={t('payment.purpose')}
@@ -680,31 +726,58 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#a5b4fc',
   },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 14,
+  selectChevronOpen: {
+    transform: [{ rotate: '180deg' }],
   },
-  chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(148, 163, 184, 0.4)',
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
-  },
-  chipActive: {
-    backgroundColor: '#6366f1',
+  selectOpen: {
     borderColor: '#818cf8',
+    backgroundColor: 'rgba(30, 41, 59, 0.85)',
   },
-  chipLabel: {
-    fontSize: 12,
+  dropdown: {
+    marginTop: 8,
+    marginBottom: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    backgroundColor: 'rgba(2, 6, 23, 0.92)',
+    overflow: 'hidden',
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  dropdownItemActive: {
+    backgroundColor: 'rgba(99, 102, 241, 0.22)',
+  },
+  dropdownItemPressed: {
+    backgroundColor: 'rgba(99, 102, 241, 0.32)',
+  },
+  dropdownItemCode: {
+    width: 40,
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#a5b4fc',
+    fontVariant: ['tabular-nums'],
+  },
+  dropdownItemCodeActive: {
+    color: '#e0e7ff',
+  },
+  dropdownItemLabel: {
+    flex: 1,
+    fontSize: 13,
     fontWeight: '600',
     color: '#cbd5e1',
   },
-  chipLabelActive: {
+  dropdownItemLabelActive: {
     color: '#ffffff',
+  },
+  dropdownItemCheck: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#818cf8',
   },
   row: {
     flexDirection: 'row',
