@@ -114,6 +114,9 @@ export default function App() {
 
   const selectedPayee = payees.find((payee) => payee.id === selectedPayeeId) ?? null;
 
+  const amountTag = IpsCode.formatAmount(input.amount);
+  const payloadHasZeroAmount = payload !== null && /\|I:RSD0+(,0+)?\|/.test(payload);
+
   // Hydrate the stored payees, the last used payee and the chosen language.
   useEffect(() => {
     let cancelled = false;
@@ -270,7 +273,8 @@ export default function App() {
               value={input.amount}
               onChangeValue={(amount) => update({ amount })}
               placeholder={t('payment.amountPlaceholder')}
-              hint={t('payment.amountHint', { value: IpsCode.formatAmount(input.amount) || '…' })}
+              hint={t('payment.amountHint', { value: amountTag || '…' })}
+              note={t('payment.zeroAmountNote')}
             />
 
             <Text style={styles.label}>{t('payment.code')}</Text>
@@ -392,6 +396,10 @@ export default function App() {
           <View style={styles.overlayCard}>
             <Text style={styles.overlayTitle}>{t('qr.title')}</Text>
             <Text style={styles.overlaySubtitle}>{t('qr.subtitle')}</Text>
+
+            {payloadHasZeroAmount ? (
+              <Text style={styles.overlayNote}>{t('payment.zeroAmountNote')}</Text>
+            ) : null}
 
             {payload ? (
               <View style={styles.overlayQrFrame}>
@@ -682,6 +690,15 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     fontSize: 12,
     color: '#64748b',
+  },
+  overlayNote: {
+    marginTop: -8,
+    marginBottom: 14,
+    fontSize: 11,
+    lineHeight: 16,
+    textAlign: 'center',
+    fontWeight: '600',
+    color: '#b45309',
   },
   overlayQrFrame: {
     padding: 8,

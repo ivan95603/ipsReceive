@@ -47,7 +47,6 @@ export type IpsIssueCode =
   | 'payee.lines'
   | 'payee.chars'
   | 'amount.required'
-  | 'amount.zero'
   | 'amount.length'
   | 'paymentCode.format'
   | 'purpose.tooLong'
@@ -166,8 +165,6 @@ export class IpsCode {
     const amount = IpsCode.formatAmount(input.amount ?? '');
     if (!amount) {
       issues.push({ code: 'amount.required' });
-    } else if (/^RSD0+([,.]0+)?$/.test(amount)) {
-      issues.push({ code: 'amount.zero' });
     } else if (amount.length < 5 || amount.length > 18) {
       issues.push({ code: 'amount.length' });
     }
@@ -330,6 +327,12 @@ export class IpsCode {
 
     if (!integer) {
       return '';
+    }
+
+    // Zero is a valid amount, but tag "I" must have at least 5 characters, so
+    // amounts that would render as "RSD0" / "RSD5" get two decimals instead.
+    if (!decimals && `${CURRENCY}${integer}`.length < 5) {
+      return `${CURRENCY}${integer},00`;
     }
 
     return `${CURRENCY}${integer}${decimals ? `,${decimals}` : ''}`;

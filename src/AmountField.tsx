@@ -6,6 +6,8 @@ type AmountFieldProps = {
   placeholder: string;
   value: string;
   onChangeValue: (value: string) => void;
+  /** Extra hint, shown in amber, e.g. the note for a zero amount. */
+  note?: string;
 };
 
 /**
@@ -45,6 +47,7 @@ export default function AmountField({
   placeholder,
   value,
   onChangeValue,
+  note,
 }: AmountFieldProps) {
   return (
     <View style={styles.field}>
@@ -69,6 +72,7 @@ export default function AmountField({
       </View>
 
       <Text style={styles.hint}>{hint}</Text>
+      {note ? <Text style={styles.note}>{note}</Text> : null}
     </View>
   );
 }
@@ -109,5 +113,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
     fontSize: 11,
     color: '#94a3b8',
+  },
+  note: {
+    marginTop: 6,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: '#fbbf24',
   },
 });
