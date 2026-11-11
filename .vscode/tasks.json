@@ -69,6 +69,21 @@
       "type": "shell",
       "command": "open \"release/mac-arm64/IPS QR Generator.app\"",
       "problemMatcher": []
+    },
+    {
+      "label": "ios: build simulator app",
+      "detail": "Exports the web bundle in Docker, then compiles a native iOS Simulator .app (Swift + WKWebView, no CocoaPods) into ./release/ios-simulator.",
+      "type": "shell",
+      "command": "docker run --rm -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app node:26-alpine sh -c \"npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist\" && bash \"${workspaceFolder}/ios/build-simulator-app.sh\"",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "ios: run in simulator",
+      "detail": "Boots an iPhone simulator, installs the built app and launches it.",
+      "type": "shell",
+      "command": "bash \"${workspaceFolder}/ios/run-in-simulator.sh\"",
+      "problemMatcher": []
     }
   ]
 }

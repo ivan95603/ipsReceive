@@ -70,6 +70,8 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | `docker: npm install (into ./node_modules)` | Install host-side deps for editor IntelliSense |
 | `macos: build arm64 app` | Package an unsigned macOS arm64 `.app` + `.zip` into `./release` |
 | `macos: open arm64 app` | Launch the packaged app from `./release` |
+| `ios: build simulator app` | Compile a native iOS Simulator `.app` into `./release/ios-simulator` |
+| `ios: run in simulator` | Boot an iPhone simulator, install and launch the app |
 | `docker: shell` | Interactive shell in the build container |
 
 Prerequisite: a running Docker daemon. With colima: `colima start`.
@@ -119,3 +121,41 @@ The build is unsigned (`identity: null`), so it runs locally right away; for
 distribution sign it with a Developer ID certificate and notarize on a Mac.
 `node:26-slim` (glibc) is required here — electron-builder's bundled `7za`
 helper does not run on Alpine/musl.
+
+### iOS app (Simulator)
+
+Same idea as the desktop shell, but written in Swift: the exported web bundle is
+compiled into a native iOS app with a `WKWebView`, served from the app resources
+over a custom `app://` scheme (the Expo export uses absolute `/_expo/...` paths,
+which `file://` cannot resolve).
+
+- `ios/App/Sources/` — `main.swift`, `AppDelegate.swift`, `SceneDelegate.swift`,
+  `WebViewController.swift`, `BundleSchemeHandler.swift`
+- `ios/App/Info.plist.template` — bundle metadata, filled in by the build script
+- `ios/build-simulator-app.sh` — compiles with `swiftc`, assembles the `.app`
+- `ios/run-in-simulator.sh` — boots a simulator, installs and launches it
+
+```bash
+# same commands as the tasks "ios: build simulator app" / "ios: run in simulator"
+docker run --rm -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
+  -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
+bash ios/build-simulator-app.sh      # -> release/ios-simulator/IPS QR Generator.app
+bash ios/run-in-simulator.sh         # boots iPhone simulator, installs, launches
+```
+
+Output: `release/ios-simulator/IPS QR Generator.app` (Mach-O arm64, iOS 17+,
+`com.example.ipsqr`). Override the simulator with `SIMULATOR_NAME="iPhone 18 Pro"`.
+
+Notes:
+
+- Requires a full Xcode install; the scripts set `DEVELOPER_DIR` for you when
+  `xcode-select` points at the Command Line Tools.
+- The simulator UI app differs per Xcode version — Xcode 26+ ships
+  `DeviceHub.app` (`com.apple.dt.Devices`), older versions ship `Simulator.app`.
+  Neither lives in `/Applications`, so `open -a Simulator` fails;
+  `run-in-simulator.sh` opens the right one and warns if it cannot find it.
+- This is a signed-for-simulator build only. A device build (`.ipa`) needs an
+  Xcode project (`npx expo prebuild --platform ios`) plus an Apple Developer
+  team, provisioning profile and code signing — the native React Native build
+  also needs an Expo/RN version that supports the installed Xcode.
+
