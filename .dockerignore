@@ -1,0 +1,13 @@
+node_modules
+dist
+.expo
+web-build
+.git
+.gitignore
+.vscode
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
+npm-debug.log*
+.DS_Store

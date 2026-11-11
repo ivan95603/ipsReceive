@@ -1,0 +1,26 @@
+services:
+  # Production-style static build served by nginx:  docker compose up --build web
+  web:
+    build:
+      context: .
+      target: runtime
+    image: qr-generator:latest
+    ports:
+      - "8080:80"
+
+  # Expo dev server with hot reload:  docker compose up dev
+  dev:
+    image: node:26-alpine
+    working_dir: /app
+    environment:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    command: sh -c "npm install --no-audit --no-fund && npx expo start --web --port 8081 --host lan"
+    ports:
+      - "8081:8081"
+    volumes:
+      - .:/app
+      - node-modules:/app/node_modules
+
+volumes:
+  node-modules:

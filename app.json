@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "QR Generator",
+    "slug": "qr-generator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.qrgenerator"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

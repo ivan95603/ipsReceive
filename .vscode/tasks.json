@@ -1,0 +1,59 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "docker: build web image",
+      "detail": "Builds the static web bundle inside Docker and packages it into an nginx image.",
+      "type": "shell",
+      "command": "docker build -t qr-generator:latest .",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: serve web (:8080)",
+      "detail": "Builds the image, then serves the exported bundle at http://localhost:8080",
+      "type": "shell",
+      "command": "docker build -t qr-generator:latest . && docker run --rm -p 8080:80 --name qr-generator-web qr-generator:latest",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: expo dev server (:8081)",
+      "detail": "Runs the Expo dev server (web + native over LAN) with hot reload. Source is bind-mounted.",
+      "type": "shell",
+      "command": "docker run --rm -it -p 8081:8081 -p 19000:19000 -p 19001:19001 -p 19002:19002 -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app -e CI=1 -e EXPO_NO_TELEMETRY=1 node:26-alpine sh -c \"npm install --no-audit --no-fund && npx expo start --web --port 8081 --host lan\"",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: typecheck",
+      "detail": "Runs tsc --noEmit inside a Node container.",
+      "type": "shell",
+      "command": "docker run --rm -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app node:26-alpine sh -c \"npm install --no-audit --no-fund && npx tsc --noEmit\"",
+      "group": "test",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "docker: export web bundle (./dist)",
+      "detail": "Copies the built web bundle out of the image into ./dist.",
+      "type": "shell",
+      "command": "mkdir -p dist && docker run --rm --user \"$(id -u):$(id -g)\" -v \"${workspaceFolder}/dist:/out\" --entrypoint sh qr-generator:latest -c \"cp -a /usr/share/nginx/html/. /out/\"",
+      "dependsOn": ["docker: build web image"],
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: npm install (into ./node_modules)",
+      "detail": "Installs host-side node_modules so the editor resolves types/imports.",
+      "type": "shell",
+      "command": "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"${workspaceFolder}:/app\" -w /app node:26-alpine npm install --no-audit --no-fund",
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: shell",
+      "detail": "Opens an interactive shell in the Node 26 build environment.",
+      "type": "shell",
+      "command": "docker run --rm -it -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app node:26-alpine sh",
+      "problemMatcher": []
+    }
+  ]
+}
