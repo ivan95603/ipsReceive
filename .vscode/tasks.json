@@ -84,6 +84,21 @@
       "type": "shell",
       "command": "bash \"${workspaceFolder}/ios/run-in-simulator.sh\"",
       "problemMatcher": []
+    },
+    {
+      "label": "android: build apk + aab",
+      "detail": "Exports the web bundle in Docker, then builds a signed APK and AAB with Gradle into ./release/android.",
+      "type": "shell",
+      "command": "docker run --rm -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app node:26-alpine sh -c \"npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist\" && bash \"${workspaceFolder}/android/build-app.sh\"",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "android: run in emulator",
+      "detail": "Starts an AVD if needed, installs the APK and launches the app.",
+      "type": "shell",
+      "command": "bash \"${workspaceFolder}/android/run-in-emulator.sh\"",
+      "problemMatcher": []
     }
   ]
 }

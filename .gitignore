@@ -3,6 +3,13 @@ dist/
 .expo/
 web-build/
 release/
+.gradle-dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore/
+android/app/src/main/assets/www/
 npm-debug.log*
 yarn-error.log*
 .DS_Store

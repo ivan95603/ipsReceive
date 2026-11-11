@@ -9,5 +9,9 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 README.md
+release
+.gradle-dist
+android
+ios
 npm-debug.log*
 .DS_Store

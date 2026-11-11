@@ -103,6 +103,8 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | `macos: open arm64 app` | Launch the packaged app from `./release` |
 | `ios: build simulator app` | Compile a native iOS Simulator `.app` into `./release/ios-simulator` |
 | `ios: run in simulator` | Boot an iPhone simulator, install and launch the app |
+| `android: build apk + aab` | Build a signed `.apk` and `.aab` into `./release/android` |
+| `android: run in emulator` | Boot an AVD, install the APK and launch the app |
 | `docker: shell` | Interactive shell in the build container |
 
 Prerequisite: a running Docker daemon. With colima: `colima start`.
@@ -189,4 +191,37 @@ Notes:
   Xcode project (`npx expo prebuild --platform ios`) plus an Apple Developer
   team, provisioning profile and code signing — the native React Native build
   also needs an Expo/RN version that supports the installed Xcode.
+
+### Android app (APK + AAB)
+
+The same web bundle is embedded in a small Java/WebView app (`android/`), built
+with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
+
+- `android/app/src/main/java/com/example/ipsqr/MainActivity.java` — full screen `WebView`
+- `.../WebBundlePathHandler.java` — serves `assets/www` from the site root over
+  `https://appassets.androidplatform.net` (secure origin ⇒ `localStorage` works,
+  and absolute `/_expo/...` paths resolve)
+- `android/build-app.sh` — copies `dist/` into the assets, downloads Gradle into
+  `.gradle-dist/`, generates a local keystore, runs `assembleRelease` + `bundleRelease`
+- `android/run-in-emulator.sh` — boots an AVD, installs and launches the APK
+
+```bash
+# same command as the "android: build apk + aab" task
+docker run --rm -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
+  -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
+bash android/build-app.sh            # -> release/android/IPSQR-1.0.0.apk + .aab
+bash android/run-in-emulator.sh
+```
+
+Output: `release/android/IPSQR-1.0.0.apk` and `IPSQR-1.0.0.aab` (~1 MB each),
+signed with the locally generated dev keystore (`android/keystore/release.keystore`,
+alias/password `ipsqr` / `REDACTED`).
+
+Notes:
+
+- Needs the Android SDK (`ANDROID_HOME` or `~/Library/Android/sdk`) and a JDK 17+;
+  the script falls back to the JDK bundled with Android Studio.
+- `aapt2` ignores asset directories starting with `_` — `androidResources.ignoreAssetsPattern`
+  is relaxed, otherwise the `www/_expo` bundle would be dropped from the APK.
+- For Play upload, replace the dev keystore with your own and bump `versionCode`.
 
