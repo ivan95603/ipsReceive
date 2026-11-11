@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -226,21 +227,62 @@ export default function App() {
               ))}
             </View>
           ) : null}
-
-          {payload ? (
-            <View style={styles.resultCard}>
-              <QRCode value={payload} size={236} color="#0f172a" backgroundColor="#ffffff" />
-              <Text style={styles.resultLabel}>Encoded string</Text>
-              <Text selectable style={styles.resultValue}>
-                {payload}
-              </Text>
-              <Pressable onPress={clear} accessibilityRole="button" style={styles.clearButton}>
-                <Text style={styles.clearLabel}>Clear</Text>
-              </Pressable>
-            </View>
-          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={payload !== null}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={clear}
+      >
+        <View style={styles.overlay}>
+          {/* Tapping the backdrop closes the overlay. */}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={clear}
+            accessibilityRole="button"
+            accessibilityLabel="Close QR code overlay"
+          />
+
+          <View style={styles.overlayCard}>
+            <Text style={styles.overlayTitle}>IPS QR Code</Text>
+            <Text style={styles.overlaySubtitle}>Scan it with a banking app</Text>
+
+            {payload ? (
+              <View style={styles.overlayQrFrame}>
+                <QRCode value={payload} size={240} color="#0f172a" backgroundColor="#ffffff" />
+              </View>
+            ) : null}
+
+            <ScrollView
+              style={styles.overlayPayloadScroll}
+              contentContainerStyle={styles.overlayPayloadContent}
+            >
+              <Text selectable style={styles.overlayPayload}>
+                {payload}
+              </Text>
+            </ScrollView>
+
+            <Pressable
+              onPress={clear}
+              accessibilityRole="button"
+              accessibilityLabel="Close QR code overlay"
+              style={({ pressed }) => [styles.overlayClose, pressed ? styles.pressed : null]}
+            >
+              <LinearGradient
+                colors={['#6366f1', '#a855f7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.overlayCloseInner}
+              >
+                <Text style={styles.overlayCloseLabel}>Close</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 }
@@ -386,37 +428,79 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: '#fecaca',
   },
-  resultCard: {
-    marginTop: 24,
-    borderRadius: 24,
-    backgroundColor: '#ffffff',
-    padding: 20,
+  overlay: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: 'rgba(2, 6, 23, 0.78)',
   },
-  resultLabel: {
-    marginTop: 18,
-    fontSize: 11,
+  overlayCard: {
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 28,
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 22,
+    alignItems: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOpacity: 0.4,
+        shadowRadius: 28,
+        shadowOffset: { width: 0, height: 16 },
+      },
+      android: { elevation: 16 },
+      default: { boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)' },
+    }),
+  },
+  overlayTitle: {
+    fontSize: 19,
     fontWeight: '800',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: '#94a3b8',
-  },
-  resultValue: {
-    marginTop: 8,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
     color: '#0f172a',
+  },
+  overlaySubtitle: {
+    marginTop: 4,
+    marginBottom: 18,
+    fontSize: 12,
+    color: '#64748b',
+  },
+  overlayQrFrame: {
+    padding: 8,
+    borderRadius: 18,
+    backgroundColor: '#ffffff',
+  },
+  overlayPayloadScroll: {
+    alignSelf: 'stretch',
+    maxHeight: 80,
+    marginTop: 16,
+  },
+  overlayPayloadContent: {
+    paddingHorizontal: 2,
+  },
+  overlayPayload: {
+    fontSize: 11,
+    lineHeight: 16,
+    textAlign: 'center',
+    color: '#475569',
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
   },
-  clearButton: {
-    marginTop: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+  overlayClose: {
+    alignSelf: 'stretch',
+    marginTop: 20,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
-  clearLabel: {
-    color: '#6366f1',
-    fontSize: 14,
+  overlayCloseInner: {
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: 999,
+  },
+  overlayCloseLabel: {
+    color: '#ffffff',
+    fontSize: 15,
     fontWeight: '700',
+    letterSpacing: 0.3,
   },
 });
