@@ -200,7 +200,7 @@ export default function PayeePicker({
                         onPress={() => setPendingDeleteId(payee.id)}
                         accessibilityRole="button"
                         accessibilityLabel={t('picker.removeLabel', { name: payee.name })}
-                        hitSlop={8}
+                        hitSlop={12}
                         style={styles.deleteButton}
                       >
                         <Text style={styles.deleteIcon}>✕</Text>
@@ -282,27 +282,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
     color: '#0f172a',
   },
   headerAction: {
-    fontSize: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    fontSize: 16,
     fontWeight: '700',
     color: '#6366f1',
   },
   list: {
-    marginBottom: 12,
+    marginBottom: 14,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 8,
-    paddingRight: 8,
+    marginBottom: 10,
+    paddingRight: 10,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#e2e8f0',
@@ -315,25 +317,25 @@ const styles = StyleSheet.create({
   rowSelect: {
     flexShrink: 1,
     flexGrow: 1,
-    paddingVertical: 12,
-    paddingLeft: 14,
+    paddingVertical: 16,
+    paddingLeft: 16,
   },
   rowText: {
     flexShrink: 1,
   },
   deleteButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 10,
   },
   deleteIcon: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
     color: '#ef4444',
   },
   empty: {
     paddingVertical: 18,
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748b',
     textAlign: 'center',
   },
@@ -342,65 +344,68 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   confirmText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#0f172a',
     textAlign: 'center',
   },
   dangerButton: {
     flex: 1,
-    paddingVertical: 14,
+    minHeight: 54,
+    justifyContent: 'center',
+    paddingVertical: 16,
     borderRadius: 999,
     alignItems: 'center',
     backgroundColor: '#dc2626',
   },
   rowName: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '700',
     color: '#0f172a',
   },
   rowAddress: {
-    marginTop: 2,
-    fontSize: 12,
+    marginTop: 3,
+    fontSize: 13,
     color: '#64748b',
   },
   rowAccount: {
     marginTop: 4,
-    fontSize: 11,
+    fontSize: 12,
     color: '#94a3b8',
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
   },
   check: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '800',
     color: '#6366f1',
   },
   label: {
-    marginBottom: 6,
-    fontSize: 12,
+    marginBottom: 8,
+    fontSize: 14,
     fontWeight: '700',
     color: '#475569',
   },
   input: {
-    marginBottom: 12,
+    marginBottom: 14,
+    minHeight: 54,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
     color: '#0f172a',
   },
   hint: {
     marginTop: -6,
-    marginBottom: 12,
-    fontSize: 11,
+    marginBottom: 14,
+    fontSize: 13,
     color: '#64748b',
   },
   error: {
-    marginBottom: 12,
-    fontSize: 12,
+    marginBottom: 14,
+    fontSize: 13,
     color: '#dc2626',
   },
   actions: {
@@ -409,19 +414,23 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     flex: 1,
-    paddingVertical: 14,
+    minHeight: 54,
+    justifyContent: 'center',
+    paddingVertical: 16,
     borderRadius: 999,
     alignItems: 'center',
     backgroundColor: '#6366f1',
   },
   primaryLabel: {
     color: '#ffffff',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
   },
   secondaryButton: {
     flex: 1,
-    paddingVertical: 14,
+    minHeight: 54,
+    justifyContent: 'center',
+    paddingVertical: 16,
     borderRadius: 999,
     alignItems: 'center',
     borderWidth: 1,
@@ -429,7 +438,7 @@ const styles = StyleSheet.create({
   },
   secondaryLabel: {
     color: '#475569',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
   },
 });
