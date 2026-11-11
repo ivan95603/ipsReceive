@@ -15,12 +15,8 @@ import {
 } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 
-import {
-  IpsCode,
-  PAYMENT_CODE_OPTIONS,
-  type IpsCodeInput,
-  type IpsIssue,
-} from './src/IpsCode';
+import { IpsCode, PAYMENT_CODE_OPTIONS, type IpsCodeInput, type IpsIssue } from './src/IpsCode';
+import AmountField from './src/AmountField';
 import PayeePicker from './src/PayeePicker';
 import {
   LANGUAGES,
@@ -269,12 +265,11 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t('payment.section')}</Text>
 
-            <Field
+            <AmountField
               label={t('payment.amount')}
               value={input.amount}
-              onChangeText={(amount) => update({ amount })}
+              onChangeValue={(amount) => update({ amount })}
               placeholder={t('payment.amountPlaceholder')}
-              keyboardType="decimal-pad"
               hint={t('payment.amountHint', { value: IpsCode.formatAmount(input.amount) || '…' })}
             />
 

@@ -1,0 +1,113 @@
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+
+type AmountFieldProps = {
+  label: string;
+  hint: string;
+  placeholder: string;
+  value: string;
+  onChangeValue: (value: string) => void;
+};
+
+/**
+ * Keeps the amount a valid decimal while typing: digits plus at most one
+ * separator and at most two decimals (NBS IPS allows "RSD1025,1" / "RSD1025,12").
+ * Both "." and "," are accepted as the separator and normalized to ",".
+ */
+export function sanitizeAmount(raw: string): string {
+  const cleaned = raw.replace(/[^\d.,]/g, '');
+
+  const separatorIndex = cleaned.search(/[.,]/);
+  if (separatorIndex === -1) {
+    const digits = cleaned.replace(/^0+(?=\d)/, '');
+    return digits.slice(0, 15);
+  }
+
+  const integerPart = cleaned
+    .slice(0, separatorIndex)
+    .replace(/[.,]/g, '')
+    .replace(/^0+(?=\d)/, '')
+    .slice(0, 15);
+  const decimalPart = cleaned
+    .slice(separatorIndex + 1)
+    .replace(/[.,]/g, '')
+    .slice(0, 2);
+
+  if (!integerPart && !decimalPart) {
+    return '';
+  }
+
+  return `${integerPart || '0'},${decimalPart}`;
+}
+
+export default function AmountField({
+  label,
+  hint,
+  placeholder,
+  value,
+  onChangeValue,
+}: AmountFieldProps) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+
+      <View style={styles.inputRow}>
+        <Text style={styles.currency}>RSD</Text>
+        <TextInput
+          style={styles.input}
+          value={value}
+          onChangeText={(text) => onChangeValue(sanitizeAmount(text))}
+          placeholder={placeholder}
+          placeholderTextColor="#64748b"
+          keyboardType="decimal-pad"
+          inputMode="decimal"
+          accessibilityLabel={label}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          maxLength={20}
+        />
+      </View>
+
+      <Text style={styles.hint}>{hint}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    marginBottom: 14,
+  },
+  label: {
+    marginBottom: 6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#cbd5e1',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    paddingLeft: 14,
+  },
+  currency: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+    color: '#818cf8',
+  },
+  input: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: '#f8fafc',
+  },
+  hint: {
+    marginTop: 6,
+    fontSize: 11,
+    color: '#94a3b8',
+  },
+});
