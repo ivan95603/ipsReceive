@@ -114,7 +114,9 @@ export default function App() {
 
   const selectedPayee = payees.find((payee) => payee.id === selectedPayeeId) ?? null;
 
-  const amountTag = IpsCode.formatAmount(input.amount);
+  // An empty amount is generated as zero — the payer's app then asks for the amount.
+  const effectiveAmount = input.amount.trim() === '' ? '0' : input.amount;
+  const amountTag = IpsCode.formatAmount(effectiveAmount);
   const payloadHasZeroAmount = payload !== null && /\|I:RSD0+(,0+)?\|/.test(payload);
 
   // Hydrate the stored payees, the last used payee and the chosen language.
@@ -188,6 +190,7 @@ export default function App() {
 
     const result = IpsCode.tryCreate({
       ...input,
+      amount: effectiveAmount,
       payeeAccount: selectedPayee.account,
       payeeName: payeeDisplayName(selectedPayee),
     });
