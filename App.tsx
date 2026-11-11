@@ -38,6 +38,7 @@ import {
   saveSelectedPayeeId,
   type Payee,
 } from './src/payees';
+import { loadPaymentDefaults, savePaymentDefaults } from './src/paymentSettings';
 
 /** Every field except the payee's — tag R and N come from the selected payee. */
 type PaymentFields = Omit<IpsCodeInput, 'payeeAccount' | 'payeeName'>;
@@ -109,6 +110,7 @@ export default function App() {
   const [payload, setPayload] = useState<string | null>(null);
   const [errors, setErrors] = useState<Message[]>([]);
   const [language, setLanguage] = useState<Language>(detectLanguage);
+  const [defaultsReady, setDefaultsReady] = useState(false);
 
   const t = useMemo(() => createTranslator(language), [language]);
 
@@ -119,16 +121,18 @@ export default function App() {
   const amountTag = IpsCode.formatAmount(effectiveAmount);
   const payloadHasZeroAmount = payload !== null && /\|I:RSD0+(,0+)?\|/.test(payload);
 
-  // Hydrate the stored payees, the last used payee and the chosen language.
+  // Hydrate the stored payees, the last used payee, language and payment fields.
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
-      const [storedPayees, storedSelection, storedLanguage] = await Promise.all([
-        loadPayees(),
-        loadSelectedPayeeId(),
-        loadLanguage(),
-      ]);
+      const [storedPayees, storedSelection, storedLanguage, storedPaymentDefaults] =
+        await Promise.all([
+          loadPayees(),
+          loadSelectedPayeeId(),
+          loadLanguage(),
+          loadPaymentDefaults(),
+        ]);
       if (cancelled) {
         return;
       }
@@ -147,12 +151,42 @@ export default function App() {
       if (storedLanguage) {
         setLanguage(storedLanguage);
       }
+
+      if (storedPaymentDefaults) {
+        setInput((previous) => ({ ...previous, ...storedPaymentDefaults }));
+      }
+
+      setDefaultsReady(true);
     })();
 
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Remember the payment fields shortly after they change.
+  useEffect(() => {
+    if (!defaultsReady) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void savePaymentDefaults({
+        paymentCode: input.paymentCode,
+        purpose: input.purpose ?? '',
+        referenceModel: input.referenceModel ?? '',
+        referenceNumber: input.referenceNumber ?? '',
+      });
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [
+    defaultsReady,
+    input.paymentCode,
+    input.purpose,
+    input.referenceModel,
+    input.referenceNumber,
+  ]);
 
   const changeLanguage = (next: Language) => {
     setLanguage(next);
