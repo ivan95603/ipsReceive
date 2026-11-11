@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "IPS Primi",
-    "slug": "qr-generator",
+    "slug": "ips-receive",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",

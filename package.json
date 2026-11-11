@@ -1,5 +1,5 @@
 {
-  "name": "qr-generator",
+  "name": "ips-receive",
   "version": "1.0.0",
   "description": "NBS IPS QR code generator (Expo + Electron desktop shell)",
   "author": "ipsPrimi",

@@ -115,8 +115,8 @@ Prerequisite: a running Docker daemon. With colima: `colima start`.
 ### Manual usage
 
 ```bash
-docker build -t qr-generator:latest .
-docker run --rm -p 8080:80 qr-generator:latest
+docker build -t ips-receive:latest .
+docker run --rm -p 8080:80 ips-receive:latest
 
 # or, with compose
 docker compose up --build web
@@ -127,7 +127,7 @@ docker compose up dev
 
 ```bash
 docker run --rm -it -p 8081:8081 -p 19000:19000 -p 19001:19001 -p 19002:19002 \
-  -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules -w /app \
+  -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules -w /app \
   node:26-alpine sh -c "npm install && npx expo start --host lan"
 ```
 
@@ -141,9 +141,9 @@ packaged with electron-builder (`electron-builder.yml`):
 ```bash
 # same command as the "macos: build arm64 app" task
 docker run --rm \
-  -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
-  -v qr-generator-electron-cache:/root/.cache/electron \
-  -v qr-generator-electron-builder-cache:/root/.cache/electron-builder \
+  -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
+  -v ips-receive-electron-cache:/root/.cache/electron \
+  -v ips-receive-electron-builder-cache:/root/.cache/electron-builder \
   -w /app -e ELECTRON_SKIP_BINARY_DOWNLOAD=1 node:26-slim \
   sh -c "npm install --no-audit --no-fund && npm run dist:mac"
 ```
@@ -173,7 +173,7 @@ which `file://` cannot resolve).
 
 ```bash
 # same commands as the tasks "ios: build simulator app" / "ios: run in simulator"
-docker run --rm -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
+docker run --rm -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
   -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
 bash ios/build-simulator-app.sh      # -> release/ios-simulator/IPS Primi.app
 bash ios/run-in-simulator.sh         # boots iPhone simulator, installs, launches
@@ -200,7 +200,7 @@ Notes:
 The same web bundle is embedded in a small Java/WebView app (`android/`), built
 with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 
-- `android/app/src/main/java/com/example/ipsqr/MainActivity.java` — full screen `WebView`
+- `android/app/src/main/java/com/ivan/ipsreceive/MainActivity.java` — full screen `WebView`
 - `.../WebBundlePathHandler.java` — serves `assets/www` from the site root over
   `https://appassets.androidplatform.net` (secure origin ⇒ `localStorage` works,
   and absolute `/_expo/...` paths resolve)
@@ -210,7 +210,7 @@ with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 
 ```bash
 # same command as the "android: build apk + aab" task
-docker run --rm -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
+docker run --rm -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
   -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
 bash android/build-app.sh            # -> release/android/IPSQR-1.0.0.apk + .aab
 bash android/run-in-emulator.sh
