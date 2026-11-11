@@ -20,6 +20,7 @@ type PayeePickerProps = {
   selectedPayeeId: string | null;
   onSelect: (payee: Payee) => void;
   onCreate: (payee: Omit<Payee, 'id'>) => void;
+  onDelete: (payee: Payee) => void;
   onClose: () => void;
   t: Translate;
 };
@@ -32,17 +33,22 @@ export default function PayeePicker({
   selectedPayeeId,
   onSelect,
   onCreate,
+  onDelete,
   onClose,
   t,
 }: PayeePickerProps) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [error, setError] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+
+  const pendingDelete = payees.find((payee) => payee.id === pendingDeleteId) ?? null;
 
   const close = () => {
     setAdding(false);
     setDraft(EMPTY_DRAFT);
     setError(null);
+    setPendingDeleteId(null);
     onClose();
   };
 
@@ -163,40 +169,81 @@ export default function PayeePicker({
           ) : (
             <View>
               <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+                {payees.length === 0 ? (
+                  <Text style={styles.empty}>{t('picker.empty')}</Text>
+                ) : null}
+
                 {payees.map((payee) => {
                   const active = payee.id === selectedPayeeId;
                   return (
-                    <Pressable
-                      key={payee.id}
-                      onPress={() => {
-                        onSelect(payee);
-                        close();
-                      }}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      accessibilityLabel={t('picker.selectLabel', { name: payee.name })}
-                      style={[styles.row, active ? styles.rowActive : null]}
-                    >
-                      <View style={styles.rowText}>
+                    <View key={payee.id} style={[styles.row, active ? styles.rowActive : null]}>
+                      <Pressable
+                        onPress={() => {
+                          onSelect(payee);
+                          close();
+                        }}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        accessibilityLabel={t('picker.selectLabel', { name: payee.name })}
+                        style={styles.rowSelect}
+                      >
                         <Text style={styles.rowName}>{payee.name}</Text>
                         {payee.address ? (
                           <Text style={styles.rowAddress}>{payee.address}</Text>
                         ) : null}
                         <Text style={styles.rowAccount}>{payee.account}</Text>
-                      </View>
+                      </Pressable>
+
                       {active ? <Text style={styles.check}>✓</Text> : null}
-                    </Pressable>
+
+                      <Pressable
+                        onPress={() => setPendingDeleteId(payee.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('picker.removeLabel', { name: payee.name })}
+                        hitSlop={8}
+                        style={styles.deleteButton}
+                      >
+                        <Text style={styles.deleteIcon}>✕</Text>
+                      </Pressable>
+                    </View>
                   );
                 })}
               </ScrollView>
 
-              <Pressable
-                onPress={() => setAdding(true)}
-                accessibilityRole="button"
-                style={styles.primaryButton}
-              >
-                <Text style={styles.primaryLabel}>{t('picker.add')}</Text>
-              </Pressable>
+              {pendingDelete ? (
+                <View style={styles.confirmBar}>
+                  <Text style={styles.confirmText}>
+                    {t('picker.confirmRemove', { name: pendingDelete.name })}
+                  </Text>
+                  <View style={styles.actions}>
+                    <Pressable
+                      onPress={() => setPendingDeleteId(null)}
+                      accessibilityRole="button"
+                      style={styles.secondaryButton}
+                    >
+                      <Text style={styles.secondaryLabel}>{t('picker.cancel')}</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        onDelete(pendingDelete);
+                        setPendingDeleteId(null);
+                      }}
+                      accessibilityRole="button"
+                      style={styles.dangerButton}
+                    >
+                      <Text style={styles.primaryLabel}>{t('picker.remove')}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable
+                  onPress={() => setAdding(true)}
+                  accessibilityRole="button"
+                  style={styles.primaryButton}
+                >
+                  <Text style={styles.primaryLabel}>{t('picker.add')}</Text>
+                </Pressable>
+              )}
             </View>
           )}
         </View>
@@ -253,11 +300,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    gap: 6,
     marginBottom: 8,
+    paddingRight: 8,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#e2e8f0',
@@ -267,8 +312,47 @@ const styles = StyleSheet.create({
     borderColor: '#6366f1',
     backgroundColor: '#eef2ff',
   },
+  rowSelect: {
+    flexShrink: 1,
+    flexGrow: 1,
+    paddingVertical: 12,
+    paddingLeft: 14,
+  },
   rowText: {
+    flexShrink: 1,
+  },
+  deleteButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+  },
+  deleteIcon: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#ef4444',
+  },
+  empty: {
+    paddingVertical: 18,
+    fontSize: 13,
+    color: '#64748b',
+    textAlign: 'center',
+  },
+  confirmBar: {
+    gap: 10,
+    marginTop: 2,
+  },
+  confirmText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0f172a',
+    textAlign: 'center',
+  },
+  dangerButton: {
     flex: 1,
+    paddingVertical: 14,
+    borderRadius: 999,
+    alignItems: 'center',
+    backgroundColor: '#dc2626',
   },
   rowName: {
     fontSize: 15,

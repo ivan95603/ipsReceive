@@ -172,6 +172,21 @@ export default function App() {
     setPickerOpen(false);
   };
 
+  const deletePayee = (payee: Payee) => {
+    const next = payees.filter((item) => item.id !== payee.id);
+
+    setPayees(next);
+    void savePayees(next);
+
+    // Removing the selected payee falls back to the first remaining one.
+    if (payee.id === selectedPayeeId) {
+      const fallbackId = next[0]?.id ?? null;
+      setSelectedPayeeId(fallbackId);
+      void saveSelectedPayeeId(fallbackId);
+      setPayload(null);
+    }
+  };
+
   const createPayee = (draft: Omit<Payee, 'id'>) => {
     const payee: Payee = { ...draft, id: createPayeeId() };
     const next = [...payees, payee];
@@ -444,6 +459,7 @@ export default function App() {
         selectedPayeeId={selectedPayeeId}
         onSelect={selectPayee}
         onCreate={createPayee}
+        onDelete={deletePayee}
         onClose={() => setPickerOpen(false)}
         t={t}
       />
