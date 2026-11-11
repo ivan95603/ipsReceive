@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import QRCode from 'react-native-qrcode-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -16,11 +16,23 @@ import {
 import type { KeyboardTypeOptions } from 'react-native';
 
 import { IpsCode, PAYMENT_CODE_OPTIONS, type IpsCodeInput } from './src/IpsCode';
+import PayeePicker from './src/PayeePicker';
+import {
+  DEFAULT_PAYEES,
+  createPayeeId,
+  loadPayees,
+  loadSelectedPayeeId,
+  payeeDisplayName,
+  savePayees,
+  saveSelectedPayeeId,
+  type Payee,
+} from './src/payees';
 
-/** Default (hardcoded) values used to prefill the form. */
-const DEFAULT_INPUT: IpsCodeInput = {
-  payeeAccount: '840-955845-10',
-  payeeName: 'Čigra doo Leskovac\nBulevar oslobođenja 12, Leskovac',
+/** Every field except the payee's — tag R and N come from the selected payee. */
+type PaymentFields = Omit<IpsCodeInput, 'payeeAccount' | 'payeeName'>;
+
+/** Default values used to prefill the payment fields. */
+const DEFAULT_FIELDS: PaymentFields = {
   amount: '1025,12',
   paymentCode: '221',
   purpose: 'Plaćanje po računu',
@@ -65,15 +77,83 @@ function Field({ label, value, onChangeText, hint, placeholder, keyboardType, mu
 }
 
 export default function App() {
-  const [input, setInput] = useState<IpsCodeInput>(DEFAULT_INPUT);
+  const [payees, setPayees] = useState<Payee[]>(DEFAULT_PAYEES);
+  const [selectedPayeeId, setSelectedPayeeId] = useState<string | null>(
+    DEFAULT_PAYEES[0]?.id ?? null,
+  );
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const [input, setInput] = useState<PaymentFields>(DEFAULT_FIELDS);
   const [payload, setPayload] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
 
-  const update = (patch: Partial<IpsCodeInput>) =>
+  const selectedPayee = payees.find((payee) => payee.id === selectedPayeeId) ?? null;
+
+  // Hydrate the stored payees and the payee that was used last.
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      const [storedPayees, storedSelection] = await Promise.all([
+        loadPayees(),
+        loadSelectedPayeeId(),
+      ]);
+      if (cancelled) {
+        return;
+      }
+
+      const list = storedPayees.length > 0 ? storedPayees : DEFAULT_PAYEES;
+      if (storedPayees.length === 0) {
+        void savePayees(DEFAULT_PAYEES);
+      }
+
+      setPayees(list);
+      const remembered = list.some((payee) => payee.id === storedSelection)
+        ? storedSelection
+        : list[0]?.id ?? null;
+      setSelectedPayeeId(remembered);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const update = (patch: Partial<PaymentFields>) =>
     setInput((previous) => ({ ...previous, ...patch }));
 
+  const rememberSelection = (payee: Payee) => {
+    setSelectedPayeeId(payee.id);
+    void saveSelectedPayeeId(payee.id);
+  };
+
+  const selectPayee = (payee: Payee) => {
+    rememberSelection(payee);
+    setPickerOpen(false);
+  };
+
+  const createPayee = (draft: Omit<Payee, 'id'>) => {
+    const payee: Payee = { ...draft, id: createPayeeId() };
+    const next = [...payees, payee];
+
+    setPayees(next);
+    void savePayees(next);
+    rememberSelection(payee);
+  };
+
   const generate = () => {
-    const result = IpsCode.tryCreate(input);
+    if (!selectedPayee) {
+      setErrors(['Choose a payee first.']);
+      setPayload(null);
+      return;
+    }
+
+    const result = IpsCode.tryCreate({
+      ...input,
+      payeeAccount: selectedPayee.account,
+      payeeName: payeeDisplayName(selectedPayee),
+    });
+
     setErrors(result.errors);
     setPayload(result.code ? result.code.payload : null);
   };
@@ -100,23 +180,33 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Payee</Text>
 
-            <Field
-              label="Account number · R"
-              value={input.payeeAccount}
-              onChangeText={(payeeAccount) => update({ payeeAccount })}
-              placeholder="840-955845-10"
-              hint={`18 digits → ${IpsCode.normalizeAccount(input.payeeAccount) || '…'}`}
-            />
+            <Pressable
+              onPress={() => setPickerOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Choose payee"
+              style={({ pressed }) => [styles.select, pressed ? styles.selectPressed : null]}
+            >
+              <View style={styles.selectText}>
+                <Text style={styles.selectValue} numberOfLines={1}>
+                  {selectedPayee ? selectedPayee.name : 'Select a payee'}
+                </Text>
+                {selectedPayee?.address ? (
+                  <Text style={styles.selectMeta} numberOfLines={1}>
+                    {selectedPayee.address}
+                  </Text>
+                ) : null}
+                <Text style={styles.selectAccount} numberOfLines={1}>
+                  {selectedPayee ? selectedPayee.account : 'No payee selected'}
+                </Text>
+              </View>
+              <Text style={styles.selectChevron}>▾</Text>
+            </Pressable>
 
-            <Field
-              label="Name and address · N"
-              value={input.payeeName}
-              onChangeText={(payeeName) => update({ payeeName })}
-              placeholder={'Čigra doo Leskovac\nBulevar oslobođenja 12, Leskovac'}
-              multiline
-              maxLength={70}
-              hint={`${input.payeeName.length}/70 characters · up to 3 lines`}
-            />
+            <Text style={styles.hint}>
+              {selectedPayee
+                ? 'R → account number · N → name and address. Tap to choose another payee.'
+                : 'Tap to pick one of your payees or add a new one.'}
+            </Text>
           </View>
 
           <View style={styles.card}>
@@ -283,6 +373,15 @@ export default function App() {
           </View>
         </View>
       </Modal>
+
+      <PayeePicker
+        visible={pickerOpen}
+        payees={payees}
+        selectedPayeeId={selectedPayeeId}
+        onSelect={selectPayee}
+        onCreate={createPayee}
+        onClose={() => setPickerOpen(false)}
+      />
     </LinearGradient>
   );
 }
@@ -357,6 +456,44 @@ const styles = StyleSheet.create({
     marginTop: 6,
     fontSize: 11,
     color: '#94a3b8',
+  },
+  select: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+  },
+  selectPressed: {
+    borderColor: '#818cf8',
+    backgroundColor: 'rgba(30, 41, 59, 0.85)',
+  },
+  selectText: {
+    flex: 1,
+  },
+  selectValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#f8fafc',
+  },
+  selectMeta: {
+    marginTop: 3,
+    fontSize: 12,
+    color: '#94a3b8',
+  },
+  selectAccount: {
+    marginTop: 4,
+    fontSize: 11,
+    color: '#818cf8',
+    letterSpacing: 0.4,
+  },
+  selectChevron: {
+    fontSize: 16,
+    color: '#a5b4fc',
   },
   chips: {
     flexDirection: 'row',

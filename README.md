@@ -4,6 +4,8 @@ Cross-platform app that builds an **NBS IPS QR** string from user-chosen field
 values and renders it as a QR code.
 
 - `src/IpsCode.ts` — `IpsCode` class: normalisation, validation and payload generation
+- `src/payees.ts` — payee list + last used payee (persisted with AsyncStorage)
+- `src/PayeePicker.tsx` — payee dropdown: pick an existing payee or add a new one
 - `App.tsx` — form with one control per tag, renders the QR code
 - `react-native-qrcode-svg` — QR rendering (works on iOS, Android and web)
 
@@ -30,6 +32,20 @@ K:PR|V:01|C:1|R:<18 digits>|N:<payee>|I:RSD<amount>|P:<payer>|SF:<code>|S:<purpo
 
 Optional tags are omitted entirely when empty (never `|S:|`), and the string
 never starts or ends with the `|` delimiter.
+
+## Payees
+
+Tags `R` and `N` are not typed by hand — they come from the selected payee:
+
+- the payee card opens a dropdown listing the payees the user has created
+- **Add new payee** asks for name, optional address and the account number
+  (dashes are fine: `310-1234567891211-86` is stored as `310123456789121186`)
+- the choice is persisted, so the app opens with the **last used payee**
+  (`ips-qr.selected-payee.v1`); the list itself lives in `ips-qr.payees.v1`
+- two example payees are seeded on first launch so the picker is never empty
+
+Storage goes through `@react-native-async-storage/async-storage` (localStorage on
+web, native storage on device).
 
 ## Using the class
 
