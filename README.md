@@ -6,6 +6,7 @@ values and renders it as a QR code.
 - `src/IpsCode.ts` — `IpsCode` class: normalisation, validation and payload generation
 - `src/payees.ts` — payee list + last used payee (persisted with AsyncStorage)
 - `src/PayeePicker.tsx` — payee dropdown: pick an existing payee or add a new one
+- `src/i18n.ts` — English / Serbian Latin / Serbian Cyrillic translations + interpolation
 - `App.tsx` — form with one control per tag, renders the QR code
 - `react-native-qrcode-svg` — QR rendering (works on iOS, Android and web)
 
@@ -47,12 +48,26 @@ Tags `R` and `N` are not typed by hand — they come from the selected payee:
 Storage goes through `@react-native-async-storage/async-storage` (localStorage on
 web, native storage on device).
 
+## Languages
+
+The UI is available in **English**, **Serbian (Latin)** and **Serbian (Cyrillic)** —
+switch with the chips above the title.
+
+- `src/i18n.ts` holds one flat key table per language; the supporting languages are
+  typed as `Record<TranslationKey, string>`, so a missing translation is a build error
+- placeholders use `{{name}}` interpolation: `t('picker.accountHint', { value })`
+- the choice is persisted (`ips-qr.language.v1`) and the first launch falls back to
+  the system locale (a `sr*` locale picks Cyrillic unless it is `sr-Latn`)
+- validation messages are language-neutral in the domain layer: `IpsCode` returns
+  `{ code: 'payee.tooLong', values: { max, length } }`, and the UI renders
+  `t('issue.' + code, values)` — so errors switch language live too
+
 ## Using the class
 
 ```ts
 import { IpsCode } from './src/IpsCode';
 
-const { code, errors } = IpsCode.tryCreate({
+const { code, issues } = IpsCode.tryCreate({
   payeeAccount: '840-955845-10',
   payeeName: 'Čigra doo Leskovac',
   amount: '1025,12',
@@ -66,7 +81,7 @@ if (code) {
   console.log(code.payload);
   // K:PR|V:01|C:1|R:840000000095584510|N:Čigra doo Leskovac|I:RSD1025,12|SF:221|S:Plaćanje po računu|RO:9714123412
 } else {
-  console.log(errors); // human readable validation messages
+  console.log(issues); // [{ code: 'payee.tooLong', values: { max: 70, length: 74 } }]
 }
 
 // or use IpsCode.create(values), which throws IpsCodeValidationError

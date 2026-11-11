@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-native-qrcode-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -15,8 +15,23 @@ import {
 } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 
-import { IpsCode, PAYMENT_CODE_OPTIONS, type IpsCodeInput } from './src/IpsCode';
+import {
+  IpsCode,
+  PAYMENT_CODE_OPTIONS,
+  type IpsCodeInput,
+  type IpsIssue,
+} from './src/IpsCode';
 import PayeePicker from './src/PayeePicker';
+import {
+  LANGUAGES,
+  createTranslator,
+  detectLanguage,
+  loadLanguage,
+  paymentCodeLabelKey,
+  saveLanguage,
+  type Language,
+  type TranslationKey,
+} from './src/i18n';
 import {
   DEFAULT_PAYEES,
   createPayeeId,
@@ -30,6 +45,17 @@ import {
 
 /** Every field except the payee's — tag R and N come from the selected payee. */
 type PaymentFields = Omit<IpsCodeInput, 'payeeAccount' | 'payeeName'>;
+
+/** A translation key (with optional values) kept in state so it re-renders per language. */
+type Message = {
+  key: TranslationKey;
+  values?: Record<string, string | number>;
+};
+
+const issueToMessage = (issue: IpsIssue): Message => ({
+  key: `issue.${issue.code}` as TranslationKey,
+  values: issue.values,
+});
 
 /** Default values used to prefill the payment fields. */
 const DEFAULT_FIELDS: PaymentFields = {
@@ -85,18 +111,22 @@ export default function App() {
 
   const [input, setInput] = useState<PaymentFields>(DEFAULT_FIELDS);
   const [payload, setPayload] = useState<string | null>(null);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Message[]>([]);
+  const [language, setLanguage] = useState<Language>(detectLanguage);
+
+  const t = useMemo(() => createTranslator(language), [language]);
 
   const selectedPayee = payees.find((payee) => payee.id === selectedPayeeId) ?? null;
 
-  // Hydrate the stored payees and the payee that was used last.
+  // Hydrate the stored payees, the last used payee and the chosen language.
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
-      const [storedPayees, storedSelection] = await Promise.all([
+      const [storedPayees, storedSelection, storedLanguage] = await Promise.all([
         loadPayees(),
         loadSelectedPayeeId(),
+        loadLanguage(),
       ]);
       if (cancelled) {
         return;
@@ -112,12 +142,21 @@ export default function App() {
         ? storedSelection
         : list[0]?.id ?? null;
       setSelectedPayeeId(remembered);
+
+      if (storedLanguage) {
+        setLanguage(storedLanguage);
+      }
     })();
 
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const changeLanguage = (next: Language) => {
+    setLanguage(next);
+    void saveLanguage(next);
+  };
 
   const update = (patch: Partial<PaymentFields>) =>
     setInput((previous) => ({ ...previous, ...patch }));
@@ -143,7 +182,7 @@ export default function App() {
 
   const generate = () => {
     if (!selectedPayee) {
-      setErrors(['Choose a payee first.']);
+      setErrors([{ key: 'error.noPayee' }]);
       setPayload(null);
       return;
     }
@@ -154,7 +193,7 @@ export default function App() {
       payeeName: payeeDisplayName(selectedPayee),
     });
 
-    setErrors(result.errors);
+    setErrors(result.issues.map(issueToMessage));
     setPayload(result.code ? result.code.payload : null);
   };
 
@@ -172,23 +211,43 @@ export default function App() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>IPS QR Generator</Text>
-          <Text style={styles.subtitle}>
-            Choose the value of every NBS IPS QR tag, then generate the code.
-          </Text>
+          <View style={styles.languageRow}>
+            {LANGUAGES.map((option) => {
+              const active = option.id === language;
+              return (
+                <Pressable
+                  key={option.id}
+                  onPress={() => changeLanguage(option.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={option.label}
+                  style={[styles.languageChip, active ? styles.languageChipActive : null]}
+                >
+                  <Text
+                    style={[styles.languageLabel, active ? styles.languageLabelActive : null]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={styles.title}>{t('app.title')}</Text>
+          <Text style={styles.subtitle}>{t('app.subtitle')}</Text>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Payee</Text>
+            <Text style={styles.cardTitle}>{t('payee.section')}</Text>
 
             <Pressable
               onPress={() => setPickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Choose payee"
+              accessibilityLabel={t('payee.chooseLabel')}
               style={({ pressed }) => [styles.select, pressed ? styles.selectPressed : null]}
             >
               <View style={styles.selectText}>
                 <Text style={styles.selectValue} numberOfLines={1}>
-                  {selectedPayee ? selectedPayee.name : 'Select a payee'}
+                  {selectedPayee ? selectedPayee.name : t('payee.select')}
                 </Text>
                 {selectedPayee?.address ? (
                   <Text style={styles.selectMeta} numberOfLines={1}>
@@ -196,46 +255,45 @@ export default function App() {
                   </Text>
                 ) : null}
                 <Text style={styles.selectAccount} numberOfLines={1}>
-                  {selectedPayee ? selectedPayee.account : 'No payee selected'}
+                  {selectedPayee ? selectedPayee.account : t('payee.none')}
                 </Text>
               </View>
               <Text style={styles.selectChevron}>▾</Text>
             </Pressable>
 
             <Text style={styles.hint}>
-              {selectedPayee
-                ? 'R → account number · N → name and address. Tap to choose another payee.'
-                : 'Tap to pick one of your payees or add a new one.'}
+              {selectedPayee ? t('payee.hint') : t('payee.hintEmpty')}
             </Text>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Payment</Text>
+            <Text style={styles.cardTitle}>{t('payment.section')}</Text>
 
             <Field
-              label="Amount · I"
+              label={t('payment.amount')}
               value={input.amount}
               onChangeText={(amount) => update({ amount })}
-              placeholder="1025,12"
+              placeholder={t('payment.amountPlaceholder')}
               keyboardType="decimal-pad"
-              hint={`Tag content → ${IpsCode.formatAmount(input.amount) || '…'}`}
+              hint={t('payment.amountHint', { value: IpsCode.formatAmount(input.amount) || '…' })}
             />
 
-            <Text style={styles.label}>Payment code · SF</Text>
+            <Text style={styles.label}>{t('payment.code')}</Text>
             <View style={styles.chips}>
               {PAYMENT_CODE_OPTIONS.map((option) => {
                 const active = input.paymentCode === option.code;
+                const label = t(paymentCodeLabelKey(option.code));
                 return (
                   <Pressable
                     key={option.code}
                     onPress={() => update({ paymentCode: option.code })}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    accessibilityLabel={`${option.code} ${option.label}`}
+                    accessibilityLabel={`${option.code} ${label}`}
                     style={[styles.chip, active ? styles.chipActive : null]}
                   >
                     <Text style={[styles.chipLabel, active ? styles.chipLabelActive : null]}>
-                      {option.code} · {option.label}
+                      {option.code} · {label}
                     </Text>
                   </Pressable>
                 );
@@ -243,31 +301,31 @@ export default function App() {
             </View>
 
             <Field
-              label="Purpose · S (optional)"
+              label={t('payment.purpose')}
               value={input.purpose ?? ''}
               onChangeText={(purpose) => update({ purpose })}
-              placeholder="Plaćanje po računu"
+              placeholder={t('payment.purposePlaceholder')}
               maxLength={35}
-              hint="Max 35 characters, single line"
+              hint={t('payment.purposeHint')}
             />
 
             <View style={styles.row}>
               <View style={styles.rowItem}>
                 <Field
-                  label="Model · RO"
+                  label={t('payment.model')}
                   value={input.referenceModel ?? ''}
                   onChangeText={(referenceModel) => update({ referenceModel })}
-                  placeholder="97"
+                  placeholder={t('payment.modelPlaceholder')}
                   keyboardType="number-pad"
                   maxLength={2}
                 />
               </View>
               <View style={styles.rowItemWide}>
                 <Field
-                  label="Reference number · RO"
+                  label={t('payment.reference')}
                   value={input.referenceNumber ?? ''}
                   onChangeText={(referenceNumber) => update({ referenceNumber })}
-                  placeholder="14123412"
+                  placeholder={t('payment.referencePlaceholder')}
                   maxLength={23}
                 />
               </View>
@@ -275,27 +333,27 @@ export default function App() {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Payer · P (optional)</Text>
+            <Text style={styles.cardTitle}>{t('payer.section')}</Text>
 
             <Field
-              label="Name"
+              label={t('payer.name')}
               value={input.payerName ?? ''}
               onChangeText={(payerName) => update({ payerName })}
-              placeholder="Petar Petrović"
+              placeholder={t('payer.namePlaceholder')}
             />
 
             <Field
-              label="Address"
+              label={t('payer.address')}
               value={input.payerAddress ?? ''}
               onChangeText={(payerAddress) => update({ payerAddress })}
-              placeholder="Nemanjina 4, Beograd"
+              placeholder={t('payer.addressPlaceholder')}
             />
           </View>
 
           <Pressable
             onPress={generate}
             accessibilityRole="button"
-            accessibilityLabel="Generate QR code"
+            accessibilityLabel={t('action.generate')}
             style={({ pressed }) => [styles.buttonWrap, pressed ? styles.pressed : null]}
           >
             <LinearGradient
@@ -304,15 +362,15 @@ export default function App() {
               end={{ x: 1, y: 1 }}
               style={styles.button}
             >
-              <Text style={styles.buttonLabel}>Generate QR Code</Text>
+              <Text style={styles.buttonLabel}>{t('action.generate')}</Text>
             </LinearGradient>
           </Pressable>
 
           {errors.length > 0 ? (
             <View style={styles.errorBox}>
               {errors.map((error) => (
-                <Text key={error} style={styles.errorText}>
-                  • {error}
+                <Text key={error.key} style={styles.errorText}>
+                  • {t(error.key, error.values)}
                 </Text>
               ))}
             </View>
@@ -333,12 +391,12 @@ export default function App() {
             style={StyleSheet.absoluteFill}
             onPress={clear}
             accessibilityRole="button"
-            accessibilityLabel="Close QR code overlay"
+            accessibilityLabel={t('qr.closeLabel')}
           />
 
           <View style={styles.overlayCard}>
-            <Text style={styles.overlayTitle}>IPS QR Code</Text>
-            <Text style={styles.overlaySubtitle}>Scan it with a banking app</Text>
+            <Text style={styles.overlayTitle}>{t('qr.title')}</Text>
+            <Text style={styles.overlaySubtitle}>{t('qr.subtitle')}</Text>
 
             {payload ? (
               <View style={styles.overlayQrFrame}>
@@ -358,7 +416,7 @@ export default function App() {
             <Pressable
               onPress={clear}
               accessibilityRole="button"
-              accessibilityLabel="Close QR code overlay"
+              accessibilityLabel={t('qr.closeLabel')}
               style={({ pressed }) => [styles.overlayClose, pressed ? styles.pressed : null]}
             >
               <LinearGradient
@@ -367,7 +425,7 @@ export default function App() {
                 end={{ x: 1, y: 1 }}
                 style={styles.overlayCloseInner}
               >
-                <Text style={styles.overlayCloseLabel}>Close</Text>
+                <Text style={styles.overlayCloseLabel}>{t('qr.close')}</Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -381,6 +439,7 @@ export default function App() {
         onSelect={selectPayee}
         onCreate={createPayee}
         onClose={() => setPickerOpen(false)}
+        t={t}
       />
     </LinearGradient>
   );
@@ -404,6 +463,32 @@ const styles = StyleSheet.create({
     color: '#f8fafc',
     letterSpacing: 0.4,
     textAlign: 'center',
+  },
+  languageRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 18,
+  },
+  languageChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  languageChipActive: {
+    backgroundColor: '#6366f1',
+    borderColor: '#818cf8',
+  },
+  languageLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#cbd5e1',
+  },
+  languageLabelActive: {
+    color: '#ffffff',
   },
   subtitle: {
     marginTop: 8,

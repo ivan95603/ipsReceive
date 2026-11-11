@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { IpsCode } from './IpsCode';
+import type { Translate } from './i18n';
 import type { Payee } from './payees';
 
 type PayeePickerProps = {
@@ -20,6 +21,7 @@ type PayeePickerProps = {
   onSelect: (payee: Payee) => void;
   onCreate: (payee: Omit<Payee, 'id'>) => void;
   onClose: () => void;
+  t: Translate;
 };
 
 const EMPTY_DRAFT = { name: '', address: '', account: '' };
@@ -31,6 +33,7 @@ export default function PayeePicker({
   onSelect,
   onCreate,
   onClose,
+  t,
 }: PayeePickerProps) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -48,11 +51,11 @@ export default function PayeePicker({
   const submitDraft = () => {
     const name = draft.name.trim();
     if (!name) {
-      setError('The payee name is required.');
+      setError(t('picker.errorName'));
       return;
     }
     if (!/^\d{18}$/.test(normalizedDraftAccount)) {
-      setError('The account number must contain 18 digits (e.g. 840-955845-10).');
+      setError(t('picker.errorAccount'));
       return;
     }
 
@@ -80,52 +83,58 @@ export default function PayeePicker({
           style={StyleSheet.absoluteFill}
           onPress={close}
           accessibilityRole="button"
-          accessibilityLabel="Close payee list"
+          accessibilityLabel={t('picker.closeLabel')}
         />
 
         <View style={styles.card}>
           <View style={styles.header}>
-            <Text style={styles.title}>{adding ? 'New payee' : 'Payees'}</Text>
-            <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close">
-              <Text style={styles.headerAction}>Done</Text>
+            <Text style={styles.title}>
+              {adding ? t('picker.newTitle') : t('picker.title')}
+            </Text>
+            <Pressable
+              onPress={close}
+              accessibilityRole="button"
+              accessibilityLabel={t('picker.close')}
+            >
+              <Text style={styles.headerAction}>{t('picker.done')}</Text>
             </Pressable>
           </View>
 
           {adding ? (
             <View>
-              <Text style={styles.label}>Name</Text>
+              <Text style={styles.label}>{t('picker.name')}</Text>
               <TextInput
                 style={styles.input}
                 value={draft.name}
                 onChangeText={(name) => setDraft((previous) => ({ ...previous, name }))}
-                placeholder="Čigra doo Leskovac"
+                placeholder={t('picker.namePlaceholder')}
                 placeholderTextColor="#64748b"
-                accessibilityLabel="New payee name"
+                accessibilityLabel={t('picker.name')}
               />
 
-              <Text style={styles.label}>Address (optional)</Text>
+              <Text style={styles.label}>{t('picker.addressOptional')}</Text>
               <TextInput
                 style={styles.input}
                 value={draft.address}
                 onChangeText={(address) => setDraft((previous) => ({ ...previous, address }))}
-                placeholder="Bulevar oslobođenja 12, Leskovac"
+                placeholder={t('picker.addressPlaceholder')}
                 placeholderTextColor="#64748b"
-                accessibilityLabel="New payee address"
+                accessibilityLabel={t('picker.addressOptional')}
               />
 
-              <Text style={styles.label}>Account number</Text>
+              <Text style={styles.label}>{t('picker.account')}</Text>
               <TextInput
                 style={styles.input}
                 value={draft.account}
                 onChangeText={(account) => setDraft((previous) => ({ ...previous, account }))}
-                placeholder="840-955845-10"
+                placeholder={t('picker.accountPlaceholder')}
                 placeholderTextColor="#64748b"
                 autoCapitalize="none"
                 autoCorrect={false}
-                accessibilityLabel="New payee account"
+                accessibilityLabel={t('picker.account')}
               />
               <Text style={styles.hint}>
-                18 digits → {normalizedDraftAccount || '…'}
+                {t('picker.accountHint', { value: normalizedDraftAccount || '…' })}
               </Text>
 
               {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -140,14 +149,14 @@ export default function PayeePicker({
                   accessibilityRole="button"
                   style={styles.secondaryButton}
                 >
-                  <Text style={styles.secondaryLabel}>Cancel</Text>
+                  <Text style={styles.secondaryLabel}>{t('picker.cancel')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={submitDraft}
                   accessibilityRole="button"
                   style={styles.primaryButton}
                 >
-                  <Text style={styles.primaryLabel}>Save payee</Text>
+                  <Text style={styles.primaryLabel}>{t('picker.save')}</Text>
                 </Pressable>
               </View>
             </View>
@@ -165,7 +174,7 @@ export default function PayeePicker({
                       }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      accessibilityLabel={`Select ${payee.name}`}
+                      accessibilityLabel={t('picker.selectLabel', { name: payee.name })}
                       style={[styles.row, active ? styles.rowActive : null]}
                     >
                       <View style={styles.rowText}>
@@ -186,7 +195,7 @@ export default function PayeePicker({
                 accessibilityRole="button"
                 style={styles.primaryButton}
               >
-                <Text style={styles.primaryLabel}>+ Add new payee</Text>
+                <Text style={styles.primaryLabel}>{t('picker.add')}</Text>
               </Pressable>
             </View>
           )}

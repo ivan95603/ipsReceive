@@ -36,18 +36,49 @@ export type IpsCodeInput = {
   payerAddress?: string;
 };
 
+/**
+ * Validation problems are returned as stable codes plus optional values so the
+ * UI can render them in the user's language.
+ */
+export type IpsIssueCode =
+  | 'account.format'
+  | 'payee.required'
+  | 'payee.tooLong'
+  | 'payee.lines'
+  | 'payee.chars'
+  | 'amount.required'
+  | 'amount.zero'
+  | 'amount.length'
+  | 'paymentCode.format'
+  | 'purpose.tooLong'
+  | 'purpose.chars'
+  | 'reference.model'
+  | 'reference.required'
+  | 'reference.chars'
+  | 'reference.length'
+  | 'reference.dashes97'
+  | 'reference.trailingDash'
+  | 'payer.tooLong'
+  | 'payer.lines'
+  | 'payer.chars';
+
+export type IpsIssue = {
+  code: IpsIssueCode;
+  values?: Record<string, string | number>;
+};
+
 export type IpsCodeCreateResult = {
   code: IpsCode | null;
-  errors: string[];
+  issues: IpsIssue[];
 };
 
 export class IpsCodeValidationError extends Error {
-  readonly errors: string[];
+  readonly issues: IpsIssue[];
 
-  constructor(errors: string[]) {
-    super(errors.join('\n'));
+  constructor(issues: IpsIssue[]) {
+    super(issues.map((issue) => issue.code).join(', '));
     this.name = 'IpsCodeValidationError';
-    this.errors = errors;
+    this.issues = issues;
   }
 }
 
@@ -60,13 +91,13 @@ export const MAX_LENGTH = {
 } as const;
 
 /** Payment codes from Annex 3 that are most frequently used in NBS IPS QR codes. */
-export const PAYMENT_CODE_OPTIONS: ReadonlyArray<{ code: string; label: string }> = [
-  { code: '189', label: 'Cash' },
-  { code: '289', label: 'Cashless' },
-  { code: '221', label: 'Goods & services' },
-  { code: '121', label: 'Goods & services (business)' },
-  { code: '222', label: 'Public services' },
-  { code: '122', label: 'Public services (business)' },
+export const PAYMENT_CODE_OPTIONS: ReadonlyArray<{ code: string }> = [
+  { code: '189' },
+  { code: '289' },
+  { code: '221' },
+  { code: '121' },
+  { code: '222' },
+  { code: '122' },
 ];
 
 /** Table of special characters allowed inside tag content. */
@@ -104,60 +135,60 @@ export class IpsCode {
 
   /** Builds the code, or returns the validation errors instead of throwing. */
   static tryCreate(input: IpsCodeInput): IpsCodeCreateResult {
-    const errors: string[] = [];
+    const issues: IpsIssue[] = [];
 
     // Tag R — payee account: exactly 18 digits.
     const account = IpsCode.normalizeAccount(input.payeeAccount ?? '');
     if (!/^\d{18}$/.test(account)) {
-      errors.push(
-        'R (account): must be exactly 18 digits — e.g. 840-955845-10 is written as 840000000095584510.',
-      );
+      issues.push({ code: 'account.format' });
     }
 
     // Tag N — payee name: required, max 70 characters, max 3 lines.
     const payeeName = (input.payeeName ?? '').replace(/\r/g, '').trim();
     if (!payeeName) {
-      errors.push('N (payee): name is required.');
+      issues.push({ code: 'payee.required' });
     } else {
       if (payeeName.length > MAX_LENGTH.payeeName) {
-        errors.push(
-          `N (payee): at most ${MAX_LENGTH.payeeName} characters (currently ${payeeName.length}).`,
-        );
+        issues.push({
+          code: 'payee.tooLong',
+          values: { max: MAX_LENGTH.payeeName, length: payeeName.length },
+        });
       }
       if (payeeName.split('\n').length > 3) {
-        errors.push('N (payee): at most three lines are allowed.');
+        issues.push({ code: 'payee.lines' });
       }
       if (!ALLOWED_TEXT_MULTILINE.test(payeeName)) {
-        errors.push('N (payee): contains characters that are not allowed.');
+        issues.push({ code: 'payee.chars' });
       }
     }
 
     // Tag I — currency and amount.
     const amount = IpsCode.formatAmount(input.amount ?? '');
     if (!amount) {
-      errors.push('I (amount): a value is required.');
+      issues.push({ code: 'amount.required' });
     } else if (/^RSD0+([,.]0+)?$/.test(amount)) {
-      errors.push('I (amount): must be greater than zero.');
+      issues.push({ code: 'amount.zero' });
     } else if (amount.length < 5 || amount.length > 18) {
-      errors.push('I (amount): tag content must have between 5 and 18 characters.');
+      issues.push({ code: 'amount.length' });
     }
 
     // Tag SF — payment code: exactly three digits.
     const paymentCode = (input.paymentCode ?? '').trim();
     if (!/^\d{3}$/.test(paymentCode)) {
-      errors.push('SF (payment code): must be exactly three digits — e.g. 221.');
+      issues.push({ code: 'paymentCode.format' });
     }
 
     // Tag S — payment purpose: optional, single line, max 35 characters.
     const purpose = (input.purpose ?? '').replace(/\s*\n\s*/g, ' ').trim();
     if (purpose) {
       if (purpose.length > MAX_LENGTH.purpose) {
-        errors.push(
-          `S (purpose): at most ${MAX_LENGTH.purpose} characters (currently ${purpose.length}).`,
-        );
+        issues.push({
+          code: 'purpose.tooLong',
+          values: { max: MAX_LENGTH.purpose, length: purpose.length },
+        });
       }
       if (!ALLOWED_TEXT.test(purpose)) {
-        errors.push('S (purpose): contains characters that are not allowed.');
+        issues.push({ code: 'purpose.chars' });
       }
     }
 
@@ -167,27 +198,28 @@ export class IpsCode {
     let reference = '';
     if (referenceModel || referenceNumber) {
       if (referenceModel && !/^\d{2}$/.test(referenceModel)) {
-        errors.push('RO (reference): model must be exactly two digits — e.g. 97, 11 or 00.');
+        issues.push({ code: 'reference.model' });
       }
       if (!referenceNumber) {
-        errors.push('RO (reference): the reference credit number is required when a model is set.');
+        issues.push({ code: 'reference.required' });
       } else if (!/^\d[\d-]*$/.test(referenceNumber)) {
-        errors.push('RO (reference): only digits and dashes are allowed.');
+        issues.push({ code: 'reference.chars' });
       }
 
       const model = referenceModel || '00';
       reference = `${model}${referenceNumber}`;
 
       if (reference.length > MAX_LENGTH.reference) {
-        errors.push(
-          `RO (reference): model and number together cannot exceed ${MAX_LENGTH.reference} characters.`,
-        );
+        issues.push({
+          code: 'reference.length',
+          values: { max: MAX_LENGTH.reference },
+        });
       }
       if (model === '97' && reference.includes('-')) {
-        errors.push('RO (reference): dashes are not allowed for reference numbers under model 97.');
+        issues.push({ code: 'reference.dashes97' });
       }
       if (reference.endsWith('-')) {
-        errors.push('RO (reference): the reference number cannot end with a dash.');
+        issues.push({ code: 'reference.trailingDash' });
       }
     }
 
@@ -197,18 +229,21 @@ export class IpsCode {
     const payer = [payerName, payerAddress].filter(Boolean).join('\n');
     if (payer) {
       if (payer.length > MAX_LENGTH.payer) {
-        errors.push(`P (payer): at most ${MAX_LENGTH.payer} characters (currently ${payer.length}).`);
+        issues.push({
+          code: 'payer.tooLong',
+          values: { max: MAX_LENGTH.payer, length: payer.length },
+        });
       }
       if (payer.split('\n').length > 3) {
-        errors.push('P (payer): at most three lines are allowed.');
+        issues.push({ code: 'payer.lines' });
       }
       if (!ALLOWED_TEXT_MULTILINE.test(payer)) {
-        errors.push('P (payer): contains characters that are not allowed.');
+        issues.push({ code: 'payer.chars' });
       }
     }
 
-    if (errors.length > 0) {
-      return { code: null, errors };
+    if (issues.length > 0) {
+      return { code: null, issues };
     }
 
     return {
@@ -221,22 +256,22 @@ export class IpsCode {
         purpose,
         reference,
       }),
-      errors: [],
+      issues: [],
     };
   }
 
   /** Same as {@link tryCreate} but throws {@link IpsCodeValidationError} on invalid input. */
   static create(input: IpsCodeInput): IpsCode {
-    const { code, errors } = IpsCode.tryCreate(input);
+    const { code, issues } = IpsCode.tryCreate(input);
     if (!code) {
-      throw new IpsCodeValidationError(errors);
+      throw new IpsCodeValidationError(issues);
     }
     return code;
   }
 
-  /** Returns the list of validation errors (empty when the input is valid). */
-  static validate(input: IpsCodeInput): string[] {
-    return IpsCode.tryCreate(input).errors;
+  /** Returns the list of validation issues (empty when the input is valid). */
+  static validate(input: IpsCodeInput): IpsIssue[] {
+    return IpsCode.tryCreate(input).issues;
   }
 
   static isValid(input: IpsCodeInput): boolean {
