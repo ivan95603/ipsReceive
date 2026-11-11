@@ -38,7 +38,12 @@ import {
   saveSelectedPayeeId,
   type Payee,
 } from './src/payees';
-import { loadPaymentDefaults, savePaymentDefaults } from './src/paymentSettings';
+import {
+  loadPaymentDefaults,
+  loadReferenceAutoIncrement,
+  savePaymentDefaults,
+  saveReferenceAutoIncrement,
+} from './src/paymentSettings';
 
 /** Every field except the payee's — tag R and N come from the selected payee. */
 type PaymentFields = Omit<IpsCodeInput, 'payeeAccount' | 'payeeName'>;
@@ -111,6 +116,7 @@ export default function App() {
   const [errors, setErrors] = useState<Message[]>([]);
   const [language, setLanguage] = useState<Language>(detectLanguage);
   const [defaultsReady, setDefaultsReady] = useState(false);
+  const [autoIncrement, setAutoIncrement] = useState(false);
 
   const t = useMemo(() => createTranslator(language), [language]);
 
@@ -126,13 +132,19 @@ export default function App() {
     let cancelled = false;
 
     (async () => {
-      const [storedPayees, storedSelection, storedLanguage, storedPaymentDefaults] =
-        await Promise.all([
-          loadPayees(),
-          loadSelectedPayeeId(),
-          loadLanguage(),
-          loadPaymentDefaults(),
-        ]);
+      const [
+        storedPayees,
+        storedSelection,
+        storedLanguage,
+        storedPaymentDefaults,
+        storedAutoIncrement,
+      ] = await Promise.all([
+        loadPayees(),
+        loadSelectedPayeeId(),
+        loadLanguage(),
+        loadPaymentDefaults(),
+        loadReferenceAutoIncrement(),
+      ]);
       if (cancelled) {
         return;
       }
@@ -156,6 +168,7 @@ export default function App() {
         setInput((previous) => ({ ...previous, ...storedPaymentDefaults }));
       }
 
+      setAutoIncrement(storedAutoIncrement);
       setDefaultsReady(true);
     })();
 
@@ -246,6 +259,10 @@ export default function App() {
 
     setErrors(result.issues.map(issueToMessage));
     setPayload(result.code ? result.code.payload : null);
+
+    if (result.code && autoIncrement) {
+      update({ referenceNumber: IpsCode.incrementReference(input.referenceNumber ?? '') });
+    }
   };
 
   const clear = () => {
@@ -381,6 +398,33 @@ export default function App() {
                 />
               </View>
             </View>
+
+            <Pressable
+              onPress={() => {
+                const enabled = !autoIncrement;
+                setAutoIncrement(enabled);
+                void saveReferenceAutoIncrement(enabled);
+              }}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: autoIncrement }}
+              accessibilityLabel={t('payment.autoIncrement')}
+              style={[styles.toggle, autoIncrement ? styles.toggleActive : null]}
+            >
+              <View style={[styles.toggleBox, autoIncrement ? styles.toggleBoxActive : null]}>
+                {autoIncrement ? <Text style={styles.toggleCheck}>✓</Text> : null}
+              </View>
+              <Text style={[styles.toggleLabel, autoIncrement ? styles.toggleLabelActive : null]}>
+                {t('payment.autoIncrement')}
+              </Text>
+            </Pressable>
+
+            {autoIncrement ? (
+              <Text style={styles.hint}>
+                {t('payment.autoIncrementHint', {
+                  value: IpsCode.incrementReference(input.referenceNumber ?? '') || '…',
+                })}
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.card}>
@@ -665,6 +709,48 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 12,
+  },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  toggleActive: {
+    borderColor: '#818cf8',
+    backgroundColor: 'rgba(99, 102, 241, 0.18)',
+  },
+  toggleBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toggleBoxActive: {
+    borderColor: '#818cf8',
+    backgroundColor: '#6366f1',
+  },
+  toggleCheck: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  toggleLabel: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#cbd5e1',
+  },
+  toggleLabelActive: {
+    color: '#e0e7ff',
   },
   rowItem: {
     flex: 1,

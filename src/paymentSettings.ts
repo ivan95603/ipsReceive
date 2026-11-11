@@ -53,3 +53,21 @@ export async function savePaymentDefaults(defaults: PaymentDefaults): Promise<vo
     // Best effort: the form keeps working with in-memory state.
   }
 }
+
+const AUTO_INCREMENT_KEY = 'ips-qr.reference-auto-increment.v1';
+
+export async function loadReferenceAutoIncrement(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(AUTO_INCREMENT_KEY)) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveReferenceAutoIncrement(enabled: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(AUTO_INCREMENT_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Best effort.
+  }
+}

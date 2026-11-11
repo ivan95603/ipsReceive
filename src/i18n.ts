@@ -36,6 +36,8 @@ const en = {
   'payment.modelPlaceholder': '97',
   'payment.reference': 'Reference number · RO',
   'payment.referencePlaceholder': '14123412',
+  'payment.autoIncrement': 'Auto-increment reference number',
+  'payment.autoIncrementHint': 'Next reference number: {{value}}',
 
   'code.189': 'Cash',
   'code.289': 'Cashless',
@@ -135,6 +137,8 @@ const srLatn: Record<TranslationKey, string> = {
   'payment.modelPlaceholder': '97',
   'payment.reference': 'Poziv na broj · RO',
   'payment.referencePlaceholder': '14123412',
+  'payment.autoIncrement': 'Automatsko uvećanje poziva na broj',
+  'payment.autoIncrementHint': 'Sledeći poziv na broj: {{value}}',
 
   'code.189': 'Gotovinsko',
   'code.289': 'Bezgotovinsko',
@@ -229,6 +233,8 @@ const srCyrl: Record<TranslationKey, string> = {
   'payment.modelPlaceholder': '97',
   'payment.reference': 'Позив на број · RO',
   'payment.referencePlaceholder': '14123412',
+  'payment.autoIncrement': 'Аутоматско увећање позива на број',
+  'payment.autoIncrementHint': 'Следећи позив на број: {{value}}',
 
   'code.189': 'Готовинско',
   'code.289': 'Безготовинско',

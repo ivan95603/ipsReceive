@@ -278,6 +278,33 @@ export class IpsCode {
   // ------------------------------------------------------------------ helpers
 
   /**
+   * Increments the trailing digits of a reference number, keeping the width
+   * and leading zeroes ("000123" → "000124", "00009714-1342" → "00009714-1343").
+   * Returns the value unchanged when it does not end with a digit.
+   */
+  static incrementReference(value: string): string {
+    const match = /^(.*?)(\d+)$/.exec(value.trim());
+    if (!match) {
+      return value;
+    }
+
+    const [, prefix, digits] = match;
+    const characters = digits.split('');
+
+    for (let index = characters.length - 1; index >= 0; index -= 1) {
+      if (characters[index] === '9') {
+        characters[index] = '0';
+      } else {
+        characters[index] = String(Number(characters[index]) + 1);
+        return `${prefix}${characters.join('')}`;
+      }
+    }
+
+    // Every digit was a 9 (e.g. "99" → "100").
+    return `${prefix}1${characters.join('')}`;
+  }
+
+  /**
    * Expands a dashed account number into the fixed 18 digit string, using the
    * rule from the recommendations: `BBB-XXXXXX-CC` becomes `BBB` followed by
    * the remaining digits left padded with zeroes to 15 places.
