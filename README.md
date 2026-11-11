@@ -68,6 +68,8 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | `docker: typecheck` | `tsc --noEmit` in a Node container |
 | `docker: export web bundle (./dist)` | Copy the built bundle out of the image |
 | `docker: npm install (into ./node_modules)` | Install host-side deps for editor IntelliSense |
+| `macos: build arm64 app` | Package an unsigned macOS arm64 `.app` + `.zip` into `./release` |
+| `macos: open arm64 app` | Launch the packaged app from `./release` |
 | `docker: shell` | Interactive shell in the build container |
 
 Prerequisite: a running Docker daemon. With colima: `colima start`.
@@ -92,3 +94,28 @@ docker run --rm -it -p 8081:8081 -p 19000:19000 -p 19001:19001 -p 19002:19002 \
 ```
 
 Then open the project in Expo Go (Android/iOS) or an emulator.
+
+### macOS desktop app (arm64)
+
+The web bundle is wrapped in a small Electron shell (`electron/main.js`) and
+packaged with electron-builder (`electron-builder.yml`):
+
+```bash
+# same command as the "macos: build arm64 app" task
+docker run --rm \
+  -v "$PWD:/app" -v qr-generator-node-modules:/app/node_modules \
+  -v qr-generator-electron-cache:/root/.cache/electron \
+  -v qr-generator-electron-builder-cache:/root/.cache/electron-builder \
+  -w /app -e ELECTRON_SKIP_BINARY_DOWNLOAD=1 node:26-slim \
+  sh -c "npm install --no-audit --no-fund && npm run dist:mac"
+```
+
+Output:
+
+- `release/mac-arm64/IPS QR Generator.app` — runnable bundle (Mach-O arm64)
+- `release/IPS QR Generator-1.0.0-arm64-mac.zip` — distributable archive
+
+The build is unsigned (`identity: null`), so it runs locally right away; for
+distribution sign it with a Developer ID certificate and notarize on a Mac.
+`node:26-slim` (glibc) is required here — electron-builder's bundled `7za`
+helper does not run on Alpine/musl.

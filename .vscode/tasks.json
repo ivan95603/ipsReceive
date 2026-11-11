@@ -54,6 +54,21 @@
       "type": "shell",
       "command": "docker run --rm -it -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -w /app node:26-alpine sh",
       "problemMatcher": []
+    },
+    {
+      "label": "macos: build arm64 app",
+      "detail": "Exports the web bundle and packages it with Electron into an unsigned macOS arm64 .app and .zip in ./release. Uses a glibc image because electron-builder's bundled 7za does not run on Alpine/musl.",
+      "type": "shell",
+      "command": "docker run --rm -v \"${workspaceFolder}:/app\" -v qr-generator-node-modules:/app/node_modules -v qr-generator-electron-cache:/root/.cache/electron -v qr-generator-electron-builder-cache:/root/.cache/electron-builder -w /app -e ELECTRON_SKIP_BINARY_DOWNLOAD=1 node:26-slim sh -c \"npm install --no-audit --no-fund && npm run dist:mac\" && docker run --rm -v \"${workspaceFolder}:/app\" alpine chown -R \"$(id -u):$(id -g)\" /app/release /app/dist",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "macos: open arm64 app",
+      "detail": "Opens the packaged app from ./release in Finder (macOS host only).",
+      "type": "shell",
+      "command": "open \"release/mac-arm64/IPS QR Generator.app\"",
+      "problemMatcher": []
     }
   ]
 }

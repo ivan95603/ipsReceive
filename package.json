@@ -1,6 +1,8 @@
 {
   "name": "qr-generator",
   "version": "1.0.0",
+  "description": "NBS IPS QR code generator (Expo + Electron desktop shell)",
+  "author": "ipsPrimi",
   "main": "node_modules/expo/AppEntry.js",
   "private": true,
   "engines": {
@@ -12,6 +14,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "export:web": "expo export --platform web",
+    "dist:mac": "expo export --platform web --output-dir dist && electron-builder --mac --arm64",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -29,6 +32,8 @@
   "devDependencies": {
     "@babel/core": "^7.24.0",
     "@types/react": "~18.2.79",
+    "electron": "^45.3.0",
+    "electron-builder": "^26.18.0",
     "typescript": "~5.3.3"
   }
 }

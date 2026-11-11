@@ -1,0 +1,34 @@
+appId: com.example.ipsqr
+productName: IPS QR Generator
+copyright: Copyright © 2026
+
+directories:
+  output: release
+  buildResources: electron/build-resources
+
+# Only the Electron shell and the exported web bundle end up in the app —
+# the Expo/React Native packages are build-time only and must not be shipped.
+files:
+  - electron/main.js
+  - dist/**
+  - package.json
+  - "!node_modules/**/*"
+
+# The Expo entry point stays untouched for Metro; the desktop app uses this one.
+extraMetadata:
+  main: electron/main.js
+
+asar: true
+
+mac:
+  category: public.app-category.finance
+  target:
+    - target: dir
+      arch:
+        - arm64
+    - target: zip
+      arch:
+        - arm64
+  # Unsigned build — signing/notarization needs the macOS toolchain.
+  identity: null
+  darkModeSupport: true
