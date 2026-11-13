@@ -1,0 +1,13 @@
+services:
+  # Custom F-Droid repository: build the signed index, then serve it with nginx.
+  #   REPO_URL=http://192.168.1.50:8088/repo docker compose up --build
+  fdroid:
+    build:
+      context: .
+      args:
+        REPO_URL: "${REPO_URL:-http://localhost:8088/repo}"
+    image: ips-fdroid-repo:latest
+    container_name: ips-fdroid-repo
+    ports:
+      - "0.0.0.0:${PORT:-8088}:80"
+    restart: unless-stopped

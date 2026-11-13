@@ -1,0 +1,6 @@
+.git
+.gitignore
+README.md
+docker-compose.yml
+build-repo.sh
+keystore-setup.sh

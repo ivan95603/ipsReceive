@@ -1,0 +1,11 @@
+# F-Droid metadata for the IPS QR Generator Android app.
+# Set License / Description / links as appropriate for your project.
+Categories:
+  - Connectivity
+License: Unknown
+AuthorName: ipsPrimi
+Name: IPS Primi
+Summary: NBS IPS QR code generator
+Description: |
+  Generates NBS IPS (instant payment system) QR codes.
+  Scan the generated code with any Serbian mobile banking app to make a payment.

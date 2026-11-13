@@ -1,0 +1,3 @@
+# Build artifacts & secrets — keep these out of version control.
+apks/*.apk
+keystore/repo.p12
