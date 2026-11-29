@@ -7,6 +7,8 @@ and **IPS Receive** in English.
 - `src/IpsCode.ts` — `IpsCode` class: normalisation, validation and payload generation
 - `src/payees.ts` — payee list + last used payee (persisted with AsyncStorage)
 - `src/PayeePicker.tsx` — payee dropdown: pick an existing payee or add a new one
+- `src/uplatnica.ts` — printable "Nalog za uplatu" PDF: the form plus the QR string explanation
+- `src/uplatnicaExport.ts` — loads the bundled PDF fonts and saves the generated file
 - `src/i18n.ts` — English / Serbian Latin / Serbian Cyrillic translations + interpolation
 - `App.tsx` — form with one control per tag, renders the QR code
 - `react-native-qrcode-svg` — QR rendering (works on iOS, Android and web)
@@ -48,6 +50,28 @@ Tags `R` and `N` are not typed by hand — they come from the selected payee:
 
 Storage goes through `@react-native-async-storage/async-storage` (localStorage on
 web, native storage on device).
+
+## Uplatnica PDF
+
+The QR overlay has a **Generiši PDF uplatnicu** button that renders a printable
+payment order (`nalog-za-uplatu-<reference>.pdf`) and saves it through the
+browser/Electron download:
+
+- **page 1** — the "Nalog za uplatu" form: payer, purpose, payee, payment code,
+  currency, amount, payee account, model + reference number, the QR code and the
+  usual seal/receipt/execution lines
+- **page 2** — the explanation of the QR string: the exact payload, a note about
+  the `|` delimiter and a table with every tag (`K` … `RO`), the value used and
+  what the tag means
+
+Values are read back from the payload itself, so the paper always matches the
+generated code. Everything is drawn with `pdf-lib` in `src/uplatnica.ts` (A4
+landscape, millimetre coordinates), the QR modules are drawn as vectors from the
+`qrcode` matrix, and all labels follow the current UI language.
+
+`src/uplatnicaExport.ts` loads the bundled **Roboto** fonts from `assets/fonts`
+(Apache-2.0 — needed for the Serbian Latin/Cyrillic diacritics), builds the file
+and downloads it as a `Blob`.
 
 ## Languages
 

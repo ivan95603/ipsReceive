@@ -44,6 +44,8 @@ import {
   savePaymentDefaults,
   saveReferenceAutoIncrement,
 } from './src/paymentSettings';
+import { uplatnicaText } from './src/uplatnica';
+import { saveUplatnicaPdf } from './src/uplatnicaExport';
 
 /** Every field except the payee's — tag R and N come from the selected payee. */
 type PaymentFields = Omit<IpsCodeInput, 'payeeAccount' | 'payeeName'>;
@@ -118,6 +120,8 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(detectLanguage);
   const [defaultsReady, setDefaultsReady] = useState(false);
   const [autoIncrement, setAutoIncrement] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   const t = useMemo(() => createTranslator(language), [language]);
 
@@ -268,6 +272,7 @@ export default function App() {
 
     setErrors(result.issues.map(issueToMessage));
     setPayload(result.code ? result.code.payload : null);
+    setPdfFailed(false);
 
     if (result.code && autoIncrement) {
       update({ referenceNumber: IpsCode.incrementReference(input.referenceNumber ?? '') });
@@ -277,6 +282,24 @@ export default function App() {
   const clear = () => {
     setPayload(null);
     setErrors([]);
+    setPdfFailed(false);
+  };
+
+  const downloadUplatnica = async () => {
+    if (!payload) {
+      return;
+    }
+
+    setPdfBusy(true);
+    setPdfFailed(false);
+
+    try {
+      await saveUplatnicaPdf(payload, uplatnicaText(t));
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   return (
@@ -534,7 +557,11 @@ export default function App() {
         statusBarTranslucent
         onRequestClose={clear}
       >
-        <View style={styles.overlay}>
+        <ScrollView
+          style={styles.overlay}
+          contentContainerStyle={styles.overlayContent}
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Tapping the backdrop closes the overlay. */}
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -566,23 +593,40 @@ export default function App() {
               </Text>
             </ScrollView>
 
+            <Text style={styles.overlayHint}>{t('pdf.hint')}</Text>
+
+            <Pressable
+              onPress={downloadUplatnica}
+              disabled={pdfBusy}
+              accessibilityRole="button"
+              accessibilityLabel={t('pdf.button')}
+              accessibilityState={{ disabled: pdfBusy, busy: pdfBusy }}
+              style={({ pressed }) => [styles.overlayPdf, pressed ? styles.pressed : null]}
+            >
+              <LinearGradient
+                colors={['#6366f1', '#a855f7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.overlayPdfInner}
+              >
+                <Text style={styles.overlayPdfLabel}>
+                  {pdfBusy ? t('pdf.preparing') : t('pdf.button')}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+
+            {pdfFailed ? <Text style={styles.overlayError}>{t('pdf.error')}</Text> : null}
+
             <Pressable
               onPress={clear}
               accessibilityRole="button"
               accessibilityLabel={t('qr.closeLabel')}
               style={({ pressed }) => [styles.overlayClose, pressed ? styles.pressed : null]}
             >
-              <LinearGradient
-                colors={['#6366f1', '#a855f7']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.overlayCloseInner}
-              >
-                <Text style={styles.overlayCloseLabel}>{t('qr.close')}</Text>
-              </LinearGradient>
+              <Text style={styles.overlayCloseLabel}>{t('qr.close')}</Text>
             </Pressable>
           </View>
-        </View>
+        </ScrollView>
       </Modal>
 
       <PayeePicker
@@ -885,10 +929,13 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
+    backgroundColor: 'rgba(2, 6, 23, 0.78)',
+  },
+  overlayContent: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: 'rgba(2, 6, 23, 0.78)',
   },
   overlayCard: {
     width: '100%',
@@ -950,22 +997,56 @@ const styles = StyleSheet.create({
     color: '#475569',
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
   },
-  overlayClose: {
+  overlayHint: {
     alignSelf: 'stretch',
-    marginTop: 20,
+    marginTop: 14,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: 'center',
+    color: '#64748b',
+  },
+  overlayPdf: {
+    alignSelf: 'stretch',
+    marginTop: 12,
     borderRadius: 999,
     overflow: 'hidden',
   },
-  overlayCloseInner: {
+  overlayPdfInner: {
     minHeight: 54,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 999,
   },
-  overlayCloseLabel: {
+  overlayPdfLabel: {
     color: '#ffffff',
     fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  overlayError: {
+    alignSelf: 'stretch',
+    marginTop: 10,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: '#b91c1c',
+  },
+  overlayClose: {
+    alignSelf: 'stretch',
+    marginTop: 12,
+    minHeight: 52,
+    paddingVertical: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.6)',
+  },
+  overlayCloseLabel: {
+    color: '#475569',
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
