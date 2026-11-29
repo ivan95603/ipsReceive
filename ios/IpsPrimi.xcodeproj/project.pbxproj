@@ -1,0 +1,327 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F1A0000000000000000000A1 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000B1 /* AppDelegate.swift */; };
+		F1A0000000000000000000A2 /* BundleSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000B2 /* BundleSchemeHandler.swift */; };
+		F1A0000000000000000000A3 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000B3 /* SceneDelegate.swift */; };
+		F1A0000000000000000000A4 /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000B4 /* WebViewController.swift */; };
+		F1A0000000000000000000A5 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000B5 /* main.swift */; };
+		F1A0000000000000000000A6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F1C0000000000000000000C5 /* InfoPlist.strings */; };
+		F1A0000000000000000000A7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000BA /* Assets.xcassets */; };
+		F1A0000000000000000000A8 /* ShareHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B0000000000000000000BB /* ShareHandler.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F1B0000000000000000000B1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F1B0000000000000000000B2 /* BundleSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleSchemeHandler.swift; sourceTree = "<group>"; };
+		F1B0000000000000000000B3 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		F1B0000000000000000000B4 /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
+		F1B0000000000000000000B5 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		F1B0000000000000000000B6 /* DeviceInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = DeviceInfo.plist; sourceTree = "<group>"; };
+		F1B0000000000000000000B7 /* IPS Primi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "IPS Primi.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F1B0000000000000000000B8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1B0000000000000000000B9 /* sr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sr; path = sr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1B0000000000000000000BA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F1B0000000000000000000BB /* ShareHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareHandler.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F1D0000000000000000000D1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F1C0000000000000000000C1 = {
+			isa = PBXGroup;
+			children = (
+				F1C0000000000000000000C2 /* App */,
+				F1C0000000000000000000C4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F1C0000000000000000000C2 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F1C0000000000000000000C3 /* Sources */,
+				F1B0000000000000000000BA /* Assets.xcassets */,
+				F1C0000000000000000000C5 /* InfoPlist.strings */,
+				F1B0000000000000000000B6 /* DeviceInfo.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F1C0000000000000000000C3 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				F1B0000000000000000000B1 /* AppDelegate.swift */,
+				F1B0000000000000000000B2 /* BundleSchemeHandler.swift */,
+				F1B0000000000000000000B3 /* SceneDelegate.swift */,
+				F1B0000000000000000000B4 /* WebViewController.swift */,
+				F1B0000000000000000000B5 /* main.swift */,
+				F1B0000000000000000000BB /* ShareHandler.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F1C0000000000000000000C4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F1B0000000000000000000B7 /* IPS Primi.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F1E0000000000000000000E1 /* IpsPrimi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F1F0000000000000000000F2 /* Build configuration list for PBXNativeTarget "IpsPrimi" */;
+			buildPhases = (
+				F1D0000000000000000000D4 /* Copy web bundle */,
+				F1D0000000000000000000D2 /* Sources */,
+				F1D0000000000000000000D1 /* Frameworks */,
+				F1D0000000000000000000D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IpsPrimi;
+			productName = "IPS Primi";
+			productReference = F1B0000000000000000000B7 /* IPS Primi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F1E0000000000000000000E2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					F1E0000000000000000000E1 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = F1F0000000000000000000F1 /* Build configuration list for PBXProject "IpsPrimi" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				sr,
+				Base,
+			);
+			mainGroup = F1C0000000000000000000C1;
+			productRefGroup = F1C0000000000000000000C4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F1E0000000000000000000E1 /* IpsPrimi */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F1D0000000000000000000D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1A0000000000000000000A7 /* Assets.xcassets in Resources */,
+				F1A0000000000000000000A6 /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F1D0000000000000000000D4 /* Copy web bundle */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy web bundle";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nDIST=\"${SRCROOT}/../dist\"\nif [ ! -f \"${DIST}/index.html\" ]; then\n  echo \"error: ${DIST}/index.html is missing - export the web bundle first (npx expo export --platform web --output-dir dist).\" >&2\n  exit 1\nfi\n\nWWW=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/www\"\nrm -rf \"${WWW}\"\nmkdir -p \"${WWW}\"\ncp -R \"${DIST}/.\" \"${WWW}/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F1D0000000000000000000D2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1A0000000000000000000A1 /* AppDelegate.swift in Sources */,
+				F1A0000000000000000000A2 /* BundleSchemeHandler.swift in Sources */,
+				F1A0000000000000000000A3 /* SceneDelegate.swift in Sources */,
+				F1A0000000000000000000A4 /* WebViewController.swift in Sources */,
+				F1A0000000000000000000A5 /* main.swift in Sources */,
+				F1A0000000000000000000A8 /* ShareHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		F1C0000000000000000000C5 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F1B0000000000000000000B8 /* en */,
+				F1B0000000000000000000B9 /* sr */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		F1F0000000000000000000F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F1F0000000000000000000F4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F1F0000000000000000000F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/DeviceInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivan.ipsreceive;
+				PRODUCT_MODULE_NAME = IpsPrimi;
+				PRODUCT_NAME = "IPS Primi";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F1F0000000000000000000F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/DeviceInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivan.ipsreceive;
+				PRODUCT_MODULE_NAME = IpsPrimi;
+				PRODUCT_NAME = "IPS Primi";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F1F0000000000000000000F1 /* Build configuration list for PBXProject "IpsPrimi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1F0000000000000000000F3 /* Debug */,
+				F1F0000000000000000000F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F1F0000000000000000000F2 /* Build configuration list for PBXNativeTarget "IpsPrimi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1F0000000000000000000F5 /* Debug */,
+				F1F0000000000000000000F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F1E0000000000000000000E2 /* Project object */;
+}

@@ -122,6 +122,14 @@
       "problemMatcher": []
     },
     {
+      "label": "ios: deploy to iPhone (WiFi)",
+      "detail": "Exports the web bundle, builds the signed IPS Primi app for a paired iPhone (Xcode automatic signing) and installs + launches it over WiFi with devicectl.",
+      "type": "shell",
+      "command": "docker run --rm -v \"${workspaceFolder}:/app\" -v ips-receive-node-modules:/app/node_modules -w /app node:26-alpine sh -c \"npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist\" && bash \"${workspaceFolder}/ios/deploy-to-iphone.sh\"",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
       "label": "android: build apk + aab",
       "detail": "Exports the web bundle in Docker, then builds a signed APK and AAB with Gradle into ./release/android.",
       "type": "shell",

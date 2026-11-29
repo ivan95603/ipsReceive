@@ -4,6 +4,7 @@ import WebKit
 /// Hosts the exported Expo web build inside a full screen WKWebView.
 final class WebViewController: UIViewController {
   private var webView: WKWebView!
+  private let shareHandler = ShareHandler()
 
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -16,6 +17,8 @@ final class WebViewController: UIViewController {
       forURLScheme: BundleSchemeHandler.schemeName
     )
     configuration.allowsInlineMediaPlayback = true
+    // Lets the web layer hand generated files (the uplatnica PDF) to iOS.
+    configuration.userContentController.add(shareHandler, name: ShareHandler.messageName)
 
     let webView = WKWebView(frame: view.bounds, configuration: configuration)
     webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]

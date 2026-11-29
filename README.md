@@ -70,8 +70,10 @@ landscape, millimetre coordinates), the QR modules are drawn as vectors from the
 `qrcode` matrix, and all labels follow the current UI language.
 
 `src/uplatnicaExport.ts` loads the bundled **Roboto** fonts from `assets/fonts`
-(Apache-2.0 — needed for the Serbian Latin/Cyrillic diacritics), builds the file
-and downloads it as a `Blob`.
+(Apache-2.0 — needed for the Serbian Latin/Cyrillic diacritics) and builds the
+file. Browsers and Electron download it as a `Blob`; the iOS shell cannot save
+`Blob` downloads, so it sends the PDF to Swift (`ipsShareFile`) which opens the
+system share sheet (Files, Mail, AirDrop, …).
 
 ## Languages
 
@@ -130,6 +132,7 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | `macos: open arm64 app` | Launch the packaged app from `./release` |
 | `ios: build simulator app` | Compile a native iOS Simulator `.app` into `./release/ios-simulator` |
 | `ios: run in simulator` | Boot an iPhone simulator, install and launch the app |
+| `ios: deploy to iPhone (WiFi)` | Export the web bundle, build the signed app and install + launch it on a paired iPhone over WiFi |
 | `android: build apk + aab` | Build a signed `.apk` and `.aab` into `./release/android` |
 | `android: run in emulator` | Boot an AVD, install the APK and launch the app |
 | `docker: shell` | Interactive shell in the build container |
@@ -190,7 +193,7 @@ over a custom `app://` scheme (the Expo export uses absolute `/_expo/...` paths,
 which `file://` cannot resolve).
 
 - `ios/App/Sources/` — `main.swift`, `AppDelegate.swift`, `SceneDelegate.swift`,
-  `WebViewController.swift`, `BundleSchemeHandler.swift`
+  `WebViewController.swift`, `BundleSchemeHandler.swift`, `ShareHandler.swift`
 - `ios/App/Info.plist.template` — bundle metadata, filled in by the build script
 - `ios/build-simulator-app.sh` — compiles with `swiftc`, assembles the `.app`
 - `ios/run-in-simulator.sh` — boots a simulator, installs and launches it
@@ -214,10 +217,47 @@ Notes:
   `DeviceHub.app` (`com.apple.dt.Devices`), older versions ship `Simulator.app`.
   Neither lives in `/Applications`, so `open -a Simulator` fails;
   `run-in-simulator.sh` opens the right one and warns if it cannot find it.
-- This is a signed-for-simulator build only. A device build (`.ipa`) needs an
-  Xcode project (`npx expo prebuild --platform ios`) plus an Apple Developer
-  team, provisioning profile and code signing — the native React Native build
-  also needs an Expo/RN version that supports the installed Xcode.
+- This simulator build is not signed for a device; see the next section for the
+  real iPhone app.
+
+### iPhone app over WiFi
+
+`ios/IpsPrimi.xcodeproj` builds the same Swift + WKWebView shell for a real
+iPhone, and `ios/deploy-to-iphone.sh` installs and launches it over the local
+network — no cable needed after the first pairing.
+
+- `ios/App/DeviceInfo.plist` — device Info.plist (scene manifest, arm64, portrait)
+- `ios/App/Assets.xcassets` — app icon (generated QR mark on the app gradient)
+- `ios/App/Sources/ShareHandler.swift` — receives files from the web layer and
+  opens the iOS share sheet (used by the uplatnica PDF)
+- `ios/IpsPrimi.xcodeproj` — one app target with automatic signing
+- `ios/deploy-to-iphone.sh` — `xcodebuild` build, then `xcrun devicectl` install
+  and launch
+
+Prerequisites, once:
+
+1. Sign in to Xcode (**Settings > Accounts**) with the Apple ID that owns the
+   development certificate.
+2. Pair the phone: connect it with a cable once, open
+   **Xcode > Window > Devices and Simulators** and tick **Connect via network**.
+3. Enable **Developer Mode** on the phone (Settings > Privacy & Security) and
+   trust the Mac when iOS asks.
+
+```bash
+# same command as the "ios: deploy to iPhone (WiFi)" task
+docker run --rm -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
+  -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
+bash ios/deploy-to-iphone.sh        # build + install + launch over WiFi
+```
+
+The script uses the first physically paired iPhone (`IOS_DEVICE="<name or UDID>"`
+to pick another one) and the Apple team of the newest automatic provisioning
+profile (`IOS_DEVELOPMENT_TEAM` to override). Keep the phone unlocked while it
+runs: Xcode needs the device awake for the first install, which also registers
+it with the team. Builds land in `ios/.xcode-build/`.
+
+With a free (personal team) certificate the app stops launching after 7 days —
+rerun the script to reinstall; a paid team profile lasts a year.
 
 ### Android app (APK + AAB)
 
