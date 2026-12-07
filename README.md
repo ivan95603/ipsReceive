@@ -284,7 +284,7 @@ with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 # same command as the "android: build apk + aab" task
 docker run --rm -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
   -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
-bash android/build-app.sh            # -> release/android/IPSQR-1.0.0.apk + .aab
+bash android/build-app.sh            # -> release/android/ips_receive.apk + .aab
 bash android/run-in-emulator.sh
 bash android/deploy-to-device.sh     # install + launch on a real phone
 ```
@@ -299,7 +299,7 @@ ANDROID_DEVICE=R58M12345 bash android/deploy-to-device.sh          # by serial
 ANDROID_DEVICE_IP=192.168.1.5 bash android/deploy-to-device.sh    # connect over WiFi first
 ```
 
-Output: `release/android/IPSQR-1.0.0.apk` and `IPSQR-1.0.0.aab` (~1 MB each),
+Output: `release/android/ips_receive.apk` and `ips_receive.aab` (~1 MB each),
 signed with the locally generated dev keystore (`android/keystore/release.keystore`,
 alias/password `ipsqr` / `REDACTED`).
 

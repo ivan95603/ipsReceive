@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Android artifacts for the IPS QR generator:
-#   release/android/IPSQR-1.0.0.apk   (installable app)
-#   release/android/IPSQR-1.0.0.aab   (Play Store bundle)
+#   release/android/ips_receive.apk   (installable app)
+#   release/android/ips_receive.aab   (Play Store bundle)
 #
 # The exported Expo web bundle (dist/) is embedded into a WebView shell, so no
 # React Native / Expo Gradle plugin is involved — only the Android Gradle Plugin.
@@ -13,7 +13,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ANDROID_DIR="$ROOT_DIR/android"
 DIST_DIR="${DIST_DIR:-$ROOT_DIR/dist}"
 OUT_DIR="${1:-$ROOT_DIR/release/android}"
-APP_VERSION="1.0.0"
+APP_NAME="ips_receive"
 GRADLE_VERSION="${GRADLE_VERSION:-9.9.1}"
 
 # ---------------------------------------------------------------- toolchain ---
@@ -93,9 +93,9 @@ APK="$ANDROID_DIR/app/build/outputs/apk/release/app-release.apk"
 AAB="$ANDROID_DIR/app/build/outputs/bundle/release/app-release.aab"
 
 mkdir -p "$OUT_DIR"
-cp "$APK" "$OUT_DIR/IPSQR-$APP_VERSION.apk"
-cp "$AAB" "$OUT_DIR/IPSQR-$APP_VERSION.aab"
+cp "$APK" "$OUT_DIR/$APP_NAME.apk"
+cp "$AAB" "$OUT_DIR/$APP_NAME.aab"
 
 echo "Built:"
-echo "  $OUT_DIR/IPSQR-$APP_VERSION.apk"
-echo "  $OUT_DIR/IPSQR-$APP_VERSION.aab"
+echo "  $OUT_DIR/$APP_NAME.apk"
+echo "  $OUT_DIR/$APP_NAME.aab"

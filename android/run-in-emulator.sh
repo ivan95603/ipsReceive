@@ -6,7 +6,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APK="${1:-$ROOT_DIR/release/android/IPSQR-1.0.0.apk}"
+APK="${1:-$ROOT_DIR/release/android/ips_receive.apk}"
 PACKAGE="com.ivan.ipsreceive"
 ACTIVITY="$PACKAGE/.MainActivity"
 
