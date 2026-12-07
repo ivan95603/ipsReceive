@@ -52,6 +52,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Lets the web layer hand generated files (the uplatnica PDF) to Android.
+        webView.addJavascriptInterface(new FileShareBridge(this), FileShareBridge.NAME);
+
         setContentView(webView);
         webView.loadUrl(START_URL);
     }

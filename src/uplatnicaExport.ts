@@ -2,8 +2,8 @@
  * Saves the "Nalog za uplatu" PDF built by {@link createUplatnicaPdf}.
  *
  * The app ships as a web bundle inside every shell (Electron, WKWebView,
- * Android WebView). Browsers and Electron get a regular download; the iOS shell
- * receives the file through its `ipsShareFile` handler and opens the share sheet.
+ * Android WebView). Browsers and Electron get a regular download; the iOS and
+ * Android shells receive the file over a JS bridge and open the share sheet.
  */
 import { Asset } from 'expo-asset';
 
@@ -13,17 +13,38 @@ import { createUplatnicaPdf, type PdfFontBytes, type UplatnicaText } from './upl
 
 type NativeFileBridge = { postMessage: (message: unknown) => void };
 
+/** `window.ipsNative` is the Android shell's `FileShareBridge`. */
+type AndroidFileBridge = {
+  shareFile: (fileName: string, mimeType: string, base64: string) => void;
+};
+
+type FileBridgeScope = {
+  ipsNative?: Partial<AndroidFileBridge>;
+  webkit?: { messageHandlers?: { ipsShareFile?: NativeFileBridge } };
+};
+
 let fontsPromise: Promise<PdfFontBytes> | null = null;
 
-/** The iOS shell registers `ipsShareFile` to open the share sheet for files. */
-function nativeFileBridge(): NativeFileBridge | null {
-  const bridge = (
-    globalThis as {
-      webkit?: { messageHandlers?: { ipsShareFile?: NativeFileBridge } };
-    }
-  ).webkit?.messageHandlers?.ipsShareFile;
+/**
+ * Hands the file to the native shell, which opens the system share sheet.
+ * iOS uses `ipsShareFile`, Android uses `ipsNative.shareFile`.
+ */
+function shareThroughShell(fileName: string, base64: string): boolean {
+  const scope = globalThis as FileBridgeScope;
 
-  return bridge ?? null;
+  const android = scope.ipsNative;
+  if (typeof android?.shareFile === 'function') {
+    android.shareFile(fileName, 'application/pdf', base64);
+    return true;
+  }
+
+  const ios = scope.webkit?.messageHandlers?.ipsShareFile;
+  if (ios) {
+    ios.postMessage({ fileName, mimeType: 'application/pdf', base64 });
+    return true;
+  }
+
+  return false;
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -77,11 +98,9 @@ export async function saveUplatnicaPdf(
   const fileName = uplatnicaFileName(payload);
   const bytes = await createUplatnicaPdf(payload, text, await loadFonts());
 
-  // WKWebView cannot save blob downloads, so the iOS shell writes the file and
-  // opens the system share sheet instead.
-  const bridge = nativeFileBridge();
-  if (bridge) {
-    bridge.postMessage({ fileName, mimeType: 'application/pdf', base64: toBase64(bytes) });
+  // WebViews cannot save blob downloads, so the iOS/Android shells write the
+  // file and open the system share sheet instead.
+  if (shareThroughShell(fileName, toBase64(bytes))) {
     return;
   }
 

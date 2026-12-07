@@ -71,9 +71,10 @@ landscape, millimetre coordinates), the QR modules are drawn as vectors from the
 
 `src/uplatnicaExport.ts` loads the bundled **Roboto** fonts from `assets/fonts`
 (Apache-2.0 — needed for the Serbian Latin/Cyrillic diacritics) and builds the
-file. Browsers and Electron download it as a `Blob`; the iOS shell cannot save
-`Blob` downloads, so it sends the PDF to Swift (`ipsShareFile`) which opens the
-system share sheet (Files, Mail, AirDrop, …).
+file. Browsers and Electron download it as a `Blob`; WebViews cannot save
+`Blob` downloads, so the iOS and Android shells receive the PDF over a JS bridge
+(`ipsShareFile` on iOS, `ipsNative.shareFile` on Android) and open the system
+share sheet (Files, Mail, Print, the bank app, …).
 
 ## Languages
 
@@ -269,6 +270,9 @@ with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 - `.../WebBundlePathHandler.java` — serves `assets/www` from the site root over
   `https://appassets.androidplatform.net` (secure origin ⇒ `localStorage` works,
   and absolute `/_expo/...` paths resolve)
+- `.../FileShareBridge.java` — receives files from the web layer over the
+  `ipsNative` JS bridge, writes them to the cache and opens the Android share
+  sheet (used by the uplatnica PDF; needs the `FileProvider` in the manifest)
 - `android/build-app.sh` — copies `dist/` into the assets, downloads Gradle into
   `.gradle-dist/`, generates a local keystore, runs `assembleRelease` + `bundleRelease`
 - `android/run-in-emulator.sh` — boots an AVD, installs and launches the APK
