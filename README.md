@@ -229,7 +229,7 @@ iPhone, and `ios/deploy-to-iphone.sh` installs and launches it over the local
 network — no cable needed after the first pairing.
 
 - `ios/App/DeviceInfo.plist` — device Info.plist (scene manifest, arm64, portrait)
-- `ios/App/Assets.xcassets` — app icon (generated QR mark on the app gradient)
+- `ios/App/Assets.xcassets` — app icon (see [App icon](#app-icon))
 - `ios/App/Sources/ShareHandler.swift` — receives files from the web layer and
   opens the iOS share sheet (used by the uplatnica PDF)
 - `ios/IpsPrimi.xcodeproj` — one app target with automatic signing
@@ -278,6 +278,7 @@ with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 - `android/run-in-emulator.sh` — boots an AVD, installs and launches the APK
 - `android/deploy-to-device.sh` — installs and launches the APK on a real
   phone/tablet over USB or WiFi (adb); emulators are ignored
+- `android/app/src/main/res/mipmap-*` — launcher icon (see [App icon](#app-icon))
 
 ```bash
 # same command as the "android: build apk + aab" task
@@ -309,4 +310,28 @@ Notes:
 - `aapt2` ignores asset directories starting with `_` — `androidResources.ignoreAssetsPattern`
   is relaxed, otherwise the `www/_expo` bundle would be dropped from the APK.
 - For Play upload, replace the dev keystore with your own and bump `versionCode`.
+
+## App icon
+
+A gold coin circled by two white transfer arrows — money moving between
+accounts — on the app's indigo → violet gradient. It is drawn, not hand-painted,
+so every platform gets the same mark:
+
+```bash
+python3 Infrastructure/icons/make-app-icon.py   # needs Pillow
+```
+
+The script writes:
+
+- `ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` — full-bleed,
+  opaque 1024 px master (iOS applies its own corner mask)
+- `android/app/src/main/res/mipmap-{mdpi..xxxhdpi}/ic_launcher.png` — legacy
+  launcher icon with rounded corners, plus `ic_launcher_round.png`
+- `.../ic_launcher_background.png`, `ic_launcher_foreground.png` and
+  `ic_launcher_monochrome.png` — the layers of the adaptive icon declared in
+  `mipmap-anydpi-v26/ic_launcher.xml` (the monochrome layer serves Android 13+
+  themed icons)
+
+The artwork is supersampled 4× before downscaling, and the mark is scaled into
+the 66 dp adaptive-icon safe zone so launcher masks never clip it.
 

@@ -62,6 +62,18 @@ for locale in "$ROOT_DIR"/ios/App/*.lproj; do
   cp -R "$locale" "$APP_DIR/"
 done
 
+# 2c. App icon, compiled from the Xcode asset catalog into Assets.car
+ICON_PLIST="$OUT_DIR/AppIcon-partial.plist"
+xcrun --sdk iphonesimulator actool \
+  "$ROOT_DIR/ios/App/Assets.xcassets" \
+  --compile "$APP_DIR" \
+  --platform iphonesimulator \
+  --minimum-deployment-target "$MIN_IOS" \
+  --app-icon AppIcon \
+  --output-partial-info-plist "$ICON_PLIST" > /dev/null
+/usr/libexec/PlistBuddy -c "Merge $ICON_PLIST" "$APP_DIR/Info.plist"
+rm -f "$ICON_PLIST"
+
 # 3. Native shell
 xcrun --sdk iphonesimulator swiftc \
   -swift-version 5 \
