@@ -143,6 +143,15 @@
       "type": "shell",
       "command": "bash \"${workspaceFolder}/android/run-in-emulator.sh\"",
       "problemMatcher": []
+    },
+    {
+      "label": "android: deploy to device",
+      "detail": "Builds the APK (via 'android: build apk + aab'), then installs and launches it on a connected Android phone/tablet over USB or WiFi (adb). Set ANDROID_DEVICE or ANDROID_DEVICE_IP to pick the device.",
+      "type": "shell",
+      "command": "bash \"${workspaceFolder}/android/deploy-to-device.sh\"",
+      "dependsOn": ["android: build apk + aab"],
+      "group": "build",
+      "problemMatcher": []
     }
   ]
 }

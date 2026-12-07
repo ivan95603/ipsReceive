@@ -135,6 +135,7 @@ Node.js is not installed on the host, so all installs/builds happen in container
 | `ios: deploy to iPhone (WiFi)` | Export the web bundle, build the signed app and install + launch it on a paired iPhone over WiFi |
 | `android: build apk + aab` | Build a signed `.apk` and `.aab` into `./release/android` |
 | `android: run in emulator` | Boot an AVD, install the APK and launch the app |
+| `android: deploy to device` | Build the APK and install + launch it on a connected phone/tablet over USB or WiFi (adb) |
 | `docker: shell` | Interactive shell in the build container |
 
 Prerequisite: a running Docker daemon. With colima: `colima start`.
@@ -271,6 +272,8 @@ with the Android Gradle Plugin — no Expo/React Native Gradle plugin involved.
 - `android/build-app.sh` — copies `dist/` into the assets, downloads Gradle into
   `.gradle-dist/`, generates a local keystore, runs `assembleRelease` + `bundleRelease`
 - `android/run-in-emulator.sh` — boots an AVD, installs and launches the APK
+- `android/deploy-to-device.sh` — installs and launches the APK on a real
+  phone/tablet over USB or WiFi (adb); emulators are ignored
 
 ```bash
 # same command as the "android: build apk + aab" task
@@ -278,6 +281,17 @@ docker run --rm -v "$PWD:/app" -v ips-receive-node-modules:/app/node_modules \
   -w /app node:26-alpine sh -c "npm install --no-audit --no-fund && npx expo export --platform web --output-dir dist"
 bash android/build-app.sh            # -> release/android/IPSQR-1.0.0.apk + .aab
 bash android/run-in-emulator.sh
+bash android/deploy-to-device.sh     # install + launch on a real phone
+```
+
+Deploying to a phone needs one-time setup on the device: Developer options +
+USB debugging (accept the prompt when the cable is plugged in), or — for WiFi —
+`adb pair <ip>:<port>` via Developer options > Wireless debugging. Afterwards:
+
+```bash
+bash android/deploy-to-device.sh                                  # only connected device
+ANDROID_DEVICE=R58M12345 bash android/deploy-to-device.sh          # by serial
+ANDROID_DEVICE_IP=192.168.1.5 bash android/deploy-to-device.sh    # connect over WiFi first
 ```
 
 Output: `release/android/IPSQR-1.0.0.apk` and `IPSQR-1.0.0.aab` (~1 MB each),
