@@ -16,3 +16,11 @@ yarn-error.log*
 .DS_Store
 *.tsbuildinfo
 .env*.local
+
+# Signing material and its passwords must never be committed.
+*.keystore
+*.jks
+*.p12
+keystore.properties
+**/keystore/password
+config.local.yml

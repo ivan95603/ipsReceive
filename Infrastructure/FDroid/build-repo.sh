@@ -48,8 +48,31 @@ cp "${apks[@]}" "$DIR/apks/"
 echo "Publishing APK(s):"
 for a in "${apks[@]}"; do echo "  - $a"; done
 
-# 2. Persistent repo signing key.
+# 2. Persistent repo signing key and its password (both gitignored).
+PASSWORD_FILE="$DIR/keystore/password"
 [ -f "$DIR/keystore/repo.p12" ] || "$DIR/keystore-setup.sh"
+
+PASSWORD="${FDROID_KEYSTORE_PASSWORD:-$(cat "$PASSWORD_FILE" 2>/dev/null || true)}"
+if [ -z "$PASSWORD" ]; then
+  echo "No repo keystore password." >&2
+  echo "Create $PASSWORD_FILE or export FDROID_KEYSTORE_PASSWORD, then rerun." >&2
+  exit 1
+fi
+
+# config.yml is the committed template; the password is injected into a
+# throwaway copy that only the image build consumes.
+LOCAL_CONFIG="$DIR/config.local.yml"
+trap 'rm -f "$LOCAL_CONFIG"' EXIT
+python3 - "$DIR/config.yml" "$LOCAL_CONFIG" "$PASSWORD" <<'PY'
+import sys
+
+template, out, password = sys.argv[1:4]
+with open(template, encoding="utf-8") as source:
+    text = source.read()
+with open(out, "w", encoding="utf-8") as target:
+    target.write(text.replace("__KEYSTORE_PASSWORD__", password))
+PY
+chmod 600 "$LOCAL_CONFIG"
 
 # 3. Build the image (runs `fdroid update` to generate the signed index).
 #    Default to the machine's LAN IP so phones can reach the repo; fall back to

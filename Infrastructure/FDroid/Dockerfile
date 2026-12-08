@@ -32,7 +32,7 @@ WORKDIR /build
 #   docker build --build-arg REPO_URL=https://your.domain/repo ...
 ARG REPO_URL=http://localhost:8088/repo
 
-COPY config.yml ./config.yml
+COPY config.local.yml ./config.yml
 RUN sed -i "s|^repo_url:.*|repo_url: ${REPO_URL}|" config.yml && chmod 600 config.yml
 
 # APKs to publish — build-repo.sh copies release/android/*.apk into ./apks/.

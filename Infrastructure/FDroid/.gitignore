@@ -1,3 +1,5 @@
 # Build artifacts & secrets — keep these out of version control.
 apks/*.apk
 keystore/repo.p12
+keystore/password
+config.local.yml

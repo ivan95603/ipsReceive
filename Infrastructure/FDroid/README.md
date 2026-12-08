@@ -8,7 +8,7 @@ project's release APK and serves it over HTTP with nginx.
 | File               | Purpose                                                      |
 | ------------------ | ------------------------------------------------------------ |
 | `Dockerfile`       | Stage 1: `fdroid update` generates the signed repo index. Stage 2: nginx serves it. |
-| `config.yml`       | F-Droid repo metadata + signing key settings.                |
+| `config.yml`       | Committed template; `build-repo.sh` injects the key password. |
 | `nginx.conf`       | Serves the repo with the exact MIME types F-Droid requires.  |
 | `build-repo.sh`    | One command: copy APK → build image → run container.         |
 | `keystore-setup.sh`| Generates the persistent repo signing key (run once).        |
@@ -16,7 +16,7 @@ project's release APK and serves it over HTTP with nginx.
 | `apks/`            | Release APKs to publish (populated by `build-repo.sh`).      |
 | `metadata/`        | Per-app F-Droid metadata (`com.ivan.ipsreceive.yml`).        |
 | `make-icon.py`     | Draws the QR-code-style repo icon at build time.             |
-| `keystore/`        | Holds `repo.p12` after `keystore-setup.sh`.                  |
+| `keystore/`        | Holds `repo.p12` and its `password` after `keystore-setup.sh` (both gitignored). |
 
 ## Quick start
 
@@ -54,7 +54,9 @@ http://<host>:8088/repo/
 2. `bash Infrastructure/FDroid/build-repo.sh` (same `REPO_URL` as before)
 
 The signing key in `keystore/repo.p12` stays the same, so existing clients
-keep accepting the updated index. **Do not regenerate the keystore.**
+keep accepting the updated index. **Do not regenerate the keystore** unless the
+key may have been exposed — then follow the rotation steps in the root
+[README](../../README.md#secrets).
 
 ## Customizing the repo URL
 

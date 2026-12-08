@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
@@ -10,17 +12,29 @@ android {
         applicationId = "com.ivan.ipsreceive"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // Created by android/build-app.sh; both the APK and the AAB are signed with it.
+    // The password is never committed: it comes from keystore/keystore.properties
+    // (written by build-app.sh, gitignored) or from ANDROID_KEYSTORE_PASSWORD.
+    val keystorePropertiesFile = rootProject.file("keystore/keystore.properties")
+    val keystoreProperties = Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { load(it) }
+        }
+    }
+    val keystorePassword: String? =
+        keystoreProperties.getProperty("storePassword")
+            ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+
     signingConfigs {
         create("release") {
             storeFile = rootProject.file("keystore/release.keystore")
-            storePassword = "REDACTED"
-            keyAlias = "ipsqr"
-            keyPassword = "REDACTED"
+            storePassword = keystorePassword
+            keyAlias = keystoreProperties.getProperty("keyAlias") ?: "ipsqr"
+            keyPassword = keystoreProperties.getProperty("keyPassword") ?: keystorePassword
         }
     }
 
@@ -28,7 +42,13 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePassword == null) {
+                logger.warn(
+                    "No keystore password: set android/keystore/keystore.properties " +
+                        "or ANDROID_KEYSTORE_PASSWORD to sign the release build."
+                )
+            }
+            signingConfig = if (keystorePassword == null) null else signingConfigs.getByName("release")
         }
     }
 

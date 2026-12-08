@@ -63,18 +63,42 @@ if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
 fi
 
 # ---------------------------------------------------------------- keystore ----
+# The key and its password stay out of version control: the password lives in
+# keystore/keystore.properties (written here, gitignored) or in
+# ANDROID_KEYSTORE_PASSWORD.
 KEYSTORE_DIR="$ANDROID_DIR/keystore"
 KEYSTORE="$KEYSTORE_DIR/release.keystore"
+KEYSTORE_PROPERTIES="$KEYSTORE_DIR/keystore.properties"
+
+random_password() {
+  if command -v openssl > /dev/null 2>&1; then
+    openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | cut -c1-32
+  else
+    LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | cut -c1-32
+  fi
+}
+
 if [ ! -f "$KEYSTORE" ]; then
-  echo "Generating local release keystore (dev only, password: REDACTED) ..."
+  echo "Generating local release keystore (dev only) ..."
   mkdir -p "$KEYSTORE_DIR"
   rm -f "$KEYSTORE"
-  "$JAVA_HOME/bin/keytool" -genkeypair \
+  KEY_PASSWORD="${ANDROID_KEYSTORE_PASSWORD:-$(random_password)}"
+  KEY_PASSWORD="$KEY_PASSWORD" "$JAVA_HOME/bin/keytool" -genkeypair \
     -keystore "$KEYSTORE" \
     -alias ipsqr \
     -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass REDACTED -keypass REDACTED \
+    -storepass:env KEY_PASSWORD -keypass:env KEY_PASSWORD \
     -dname "CN=IPSQR, OU=Development, O=ipsPrimi, L=Belgrade, C=RS"
+  printf 'storePassword=%s\nkeyAlias=ipsqr\nkeyPassword=%s\n' \
+    "$KEY_PASSWORD" "$KEY_PASSWORD" > "$KEYSTORE_PROPERTIES"
+  chmod 600 "$KEYSTORE_PROPERTIES"
+fi
+
+if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ ! -f "$KEYSTORE_PROPERTIES" ]; then
+  echo "No keystore password for $KEYSTORE." >&2
+  echo "Put it in $KEYSTORE_PROPERTIES (storePassword=..., keyAlias=..., keyPassword=...)" >&2
+  echo "or export ANDROID_KEYSTORE_PASSWORD." >&2
+  exit 1
 fi
 
 # ------------------------------------------------------------------ build -----

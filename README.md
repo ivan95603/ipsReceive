@@ -301,7 +301,10 @@ ANDROID_DEVICE_IP=192.168.1.5 bash android/deploy-to-device.sh    # connect over
 
 Output: `release/android/ips_receive.apk` and `ips_receive.aab` (~1 MB each),
 signed with the locally generated dev keystore (`android/keystore/release.keystore`,
-alias/password `ipsqr` / `REDACTED`).
+alias `ipsqr`). The key file is gitignored and so is its password:
+`android/build-app.sh` keeps it in `android/keystore/keystore.properties`
+(mode 600) or reads `ANDROID_KEYSTORE_PASSWORD`. Nothing signing-related is
+committed — see [Secrets](#secrets).
 
 Notes:
 
@@ -334,4 +337,42 @@ The script writes:
 
 The artwork is supersampled 4× before downscaling, and the mark is scaled into
 the 66 dp adaptive-icon safe zone so launcher masks never clip it.
+
+## Secrets
+
+No key material and no password ever goes into the repository — it is public.
+Everything signing-related is gitignored and stays on the machine that builds:
+
+| Secret | File (gitignored) | Env override |
+| --- | --- | --- |
+| Android APK/AAB signing key | `android/keystore/release.keystore` | — |
+| Its password + alias | `android/keystore/keystore.properties` | `ANDROID_KEYSTORE_PASSWORD` |
+| F-Droid repo signing key | `Infrastructure/FDroid/keystore/repo.p12` | — |
+| Its password | `Infrastructure/FDroid/keystore/password` | `FDROID_KEYSTORE_PASSWORD` |
+
+`android/build-app.sh` generates the APK keystore and its password file on first
+run. `Infrastructure/FDroid/keystore-setup.sh` prompts for (or reads) the repo
+key password and stores it in `keystore/password`; `build-repo.sh` renders
+`config.local.yml` from the committed `config.yml` template at build time and
+deletes it afterwards.
+
+Rotating the dev APK key means installed devices must uninstall the app first
+(Android refuses updates signed by another key):
+
+```bash
+rm -f android/keystore/release.keystore android/keystore/keystore.properties
+bash android/build-app.sh
+```
+
+Rotating the F-Droid repo key changes the repo's signing identity, so every
+client has to remove and re-add the repository:
+
+```bash
+rm -f Infrastructure/FDroid/keystore/repo.p12 Infrastructure/FDroid/keystore/password
+bash Infrastructure/FDroid/keystore-setup.sh
+bash Infrastructure/FDroid/build-repo.sh
+```
+
+Never push the `ips-fdroid-repo` image to a registry: it contains `repo.p12`
+(the build needs the key to sign the index).
 

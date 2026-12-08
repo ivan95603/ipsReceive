@@ -15,6 +15,7 @@ repo_icon: icon.png
 # and must be kept so the signature stays stable across rebuilds.
 keystore: keystore/repo.p12
 repo_keyalias: ipsqr
+# Rendered by build-repo.sh from keystore/password or FDROID_KEYSTORE_PASSWORD.
 keystorepass: __KEYSTORE_PASSWORD__
 keypass: __KEYSTORE_PASSWORD__
 keydname: CN=ipsPrimi, OU=F-Droid, O=ipsPrimi, L=Belgrade, C=RS
